@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-iQ+HxEk6MNtu8mK4FS+ria5c4DkX9aYS6CW7uhhzCj0=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-As2qTXC0HS/NQa8CF/SNY5zpjWVdw+xY7uKqWOzfjJA=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202b47">
@@ -854,6 +854,7 @@ details.pastaCli>.card{margin:8px 0}
 <!-- ===================== AJUIZAMENTOS (novos processos contra clientes) ===================== -->
 <section class="view" id="v-ajuizamentos" hidden>
   <div id="ajCorpo"></div>
+  <div id="ajTjsc"></div>
 </section>
 
 <!-- ===================== CÁLCULOS JUDICIAIS ===================== -->
@@ -6870,6 +6871,7 @@ const ajClientes = () => ajCfg().ids.map(i => CRM_CONTATOS.find(c => c.id === i)
 const ajNomeOk = c => String(c.nome || "").trim().length >= 5;
 const ajWhatsLink = (num, texto) => { const d = soDigitos(num); if (d.length < 10) return ""; return "https://wa.me/" + (d.length <= 11 ? "55" + d : d) + "?text=" + encodeURIComponent(texto); };
 async function ajSincronizar() {
+  if (typeof tjSincronizar === "function") tjSincronizar();
   const c = ajCfg(), cl = ajClientes().filter(ajNomeOk);
   AJ.ctl = AJ.ctl || { signal: undefined };
   return juProxy({ f: "aj_cfg", email: c.email, whats: c.whats, clientes: cl.map(x => ({ id: x.id, nome: x.nome, doc: x.doc || "" })) }, AJ.ctl);
@@ -6970,7 +6972,7 @@ function ajDesenhar() {
   if (foco) { const f = $(foco); if (f && f.focus) f.focus(); }
 }
 let ajIniciado = false;
-function ajAbrir() { ajDesenhar(); if (!ajIniciado) { ajIniciado = true; ajStatus(); } }
+function ajAbrir() { ajDesenhar(); if (typeof tjAbrir === "function") tjAbrir(); if (!ajIniciado) { ajIniciado = true; ajStatus(); } }
 
 
 /* ===== 46-telas: "Meu painel" (uma tela por advogado) e "Secretaria" ===== */
@@ -8570,6 +8572,52 @@ function inicioAudPrazos() {
   const ab = pzTodos().filter(x => !x.z.cumprido);
   if (!ab.length) p.appendChild(el("div", "hint", "Nenhum prazo em aberto.")); else { const ul = el("ul", "mini"); for (const x of ab.slice(0, 8)) ul.appendChild(pzLinha(x, true)); p.appendChild(ul); if (ab.length > 8) p.appendChild(el("div", "hint", "+ " + (ab.length - 8) + " prazo(s) — veja todos na aba Prazos.")); }
 }
+
+
+/* ===== 53-tjsc: ponte com a extensão "Radar TJSC" (Chrome) =====
+   O DJEN só mostra um processo depois da 1ª publicação; a consulta pública do TJSC por nome mostra antes (distribuição).
+   O portal tem verificação anti-robô, então a consulta roda numa extensão, no Chrome de quem usa (sem contornar nada).
+   O app só envia a lista de clientes monitorados (aba Ajuizamentos) e exibe os processos novos que a extensão achar. */
+const TJ = { ativa: false, versao: "", estado: null, msg: "", timer: 0 };
+const tjTipo = n => /\b(ltda|s\/?a|eireli|epp|me|cia|sociedade|comercio|industria|engenharia|consultoria|associacao|cooperativa|municipio|condominio|banco|empresa|servicos|transportes|construtora|holding|grupo|instituto|fundacao)\b/i.test(norm(n)) ? "PJ" : "PF";
+const tjNomes = () => ajClientes().filter(ajNomeOk).map(c => ({ nome: c.nome, tipo: tjTipo(c.nome) }));
+const tjNovos = () => LS.get("tjsc.novos", []);
+function tjMsg(op, extra) { window.postMessage(Object.assign({ lunelli: "tjsc", op }, extra || {}), /^https?:/.test(location.origin) ? location.origin : "*"); }
+function tjSincronizar() { if (TJ.ativa) { tjMsg("nomes", { nomes: tjNomes() }); tjMsg("estado"); } }
+function tjReceber(e) {
+  const m = e.data; if (e.source !== window || !m || m.lunelli !== "tjsc-ext") return;
+  if (m.op === "pronta") { TJ.ativa = true; TJ.versao = m.versao || ""; tjSincronizar(); if (!TJ.timer) TJ.timer = setInterval(() => tjMsg("estado"), 60000); }
+  else if (m.op === "estado") {
+    TJ.estado = m; const dispensados = new Set(LS.get("tjsc.dispensados", [])), atuais = tjNovos(), chaves = new Set(atuais.map(x => x.nome + "|" + x.numero));
+    let mudou = false; for (const x of m.novos || []) { const k = x.nome + "|" + x.numero; if (!chaves.has(k) && !dispensados.has(k)) { atuais.push(x); chaves.add(k); mudou = true; } }
+    if (mudou) { atuais.sort((a, b) => (b.detectado || "").localeCompare(a.detectado || "")); LS.set("tjsc.novos", atuais.slice(0, 200)); }
+    tjDesenhar(); if (typeof atualizarBadges === "function" && mudou) atualizarBadges();
+  } else if (m.op === "rodou") { TJ.msg = m.ok ? "Rodada iniciada em uma aba do TJSC (fica em segundo plano). Pode levar alguns minutos." : (m.erro || "Não foi possível iniciar."); tjDesenhar(); setTimeout(() => tjMsg("estado"), 4000); }
+}
+window.addEventListener("message", tjReceber);
+function tjDesenhar() {
+  const box = $("ajTjsc"); if (!box) return; box.textContent = "";
+  const pn = el("div", "panel"), hd = el("div", "hd"); hd.append(el("h2", "", "Radar TJSC — processos novos antes da 1ª publicação"), el("span", "tag" + (TJ.ativa ? " ok" : " warn"), TJ.ativa ? "extensão ativa" : "extensão não detectada")); pn.appendChild(hd);
+  pn.appendChild(el("div", "hint", "O DJEN só enxerga o processo depois do primeiro despacho/citação. A extensão consulta a Consulta Pública do TJSC (1º grau, eproc) pelo nome de cada cliente monitorado, às 07h e às 16h, e avisa dos números que ainda não existiam. Só enquanto o Chrome estiver aberto neste computador. A busca é por nome: confira homônimos."));
+  if (!TJ.ativa) { pn.appendChild(el("div", "msg warn", "Não encontrei a extensão neste Chrome. Instale a extensão “Lunelli Office · Radar TJSC” (instruções no arquivo LEIA-ME que acompanha o pacote) e recarregue esta página.")); box.appendChild(pn); return; }
+  const s = TJ.estado || {}, u = s.ultima;
+  pn.appendChild(el("p", "hint", "Versão " + TJ.versao + " · " + tjNomes().length + " cliente(s) enviados à extensão · " + (u ? "última rodada " + new Date(u.quando).toLocaleString("pt-BR") + " (" + u.novos + " novo(s))" : "ainda sem rodada (a 1ª rodada só registra o que já existe, sem avisar).")));
+  const ac = el("div", "acts"), b = btn(s.rodando ? "Rodando…" : "Rodar agora", () => { TJ.msg = ""; tjSincronizar(); setTimeout(() => tjMsg("rodar"), 300); }, ""); b.disabled = !!s.rodando; b.id = "tjRodar"; ac.appendChild(b); pn.appendChild(ac);
+  if (TJ.msg) pn.appendChild(el("div", "msg", TJ.msg));
+  for (const er of (u && u.erros) || s.erros || []) pn.appendChild(el("div", "msg err", er));
+  const nv = tjNovos();
+  if (!nv.length) pn.appendChild(el("div", "hint", "Nenhum processo novo detectado até agora."));
+  for (const x of nv) {
+    const c = el("article", "card"), top = el("div", "top"), num = el("b", "num", x.numero); top.append(num, el("span", "tag dist", x.nome)); c.appendChild(top);
+    c.appendChild(el("div", "row", (x.partes || "") + (x.detectado ? " · detectado em " + new Date(x.detectado).toLocaleString("pt-BR") : "")));
+    const a2 = el("div", "acts");
+    a2.append(btn("Cadastrar processo", () => { cadastrarRapido(x.numero, { cliente: x.nome }); }, ""), btn("Dispensar", () => { const d = LS.get("tjsc.dispensados", []); d.push(x.nome + "|" + x.numero); LS.set("tjsc.dispensados", d); LS.set("tjsc.novos", tjNovos().filter(y => !(y.nome === x.nome && y.numero === x.numero))); tjDesenhar(); }, "sec"));
+    c.appendChild(a2); pn.appendChild(c);
+  }
+  box.appendChild(pn);
+}
+function tjAbrir() { tjDesenhar(); tjMsg("ping"); tjSincronizar(); }
+setTimeout(() => tjMsg("ping"), 1500); // a extensão também se anuncia sozinha ao carregar
 
 </script>
 </body>
