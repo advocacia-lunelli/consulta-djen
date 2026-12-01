@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-As2qTXC0HS/NQa8CF/SNY5zpjWVdw+xY7uKqWOzfjJA=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-f584mQPIrySEzftFkmnBFOFsNxgoKsLhJIGBTWUA4bs=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202b47">
@@ -5629,6 +5629,7 @@ function tkCard(t) {
   return c;
 }
 function orgDesenhar() {
+  if (typeof souSecretaria === "function") for (const id of ["inAdv", "inClientesBox"]) { const b = $(id); const pn = id === "inAdv" ? b && b.closest(".panel") : b; if (pn) pn.hidden = souSecretaria(); } // secretaria não vê publicações nem clientes monitorados aqui
   const resp = $("orgResp").value, board = $("board"); board.textContent = "";
   const vis = TAREFAS.filter(t => !resp || t.resp === resp);
   for (const [k, nome] of COLS) {
@@ -6594,7 +6595,7 @@ const ACESSO = {
   local: ["inicio", "prazos", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
   admin: ["meu", "inicio", "prazos", "secretaria", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
   advogado: ["meu", "inicio", "prazos", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
-  secretaria: ["secretaria", "prazos", "clientes", "audiencias", "processos", "crm", "configuracoes"]
+  secretaria: ["secretaria", "inicio", "prazos", "clientes", "audiencias", "processos", "crm", "jurisprudencia", "calculos", "configuracoes"]
 };
 const PAPEL_ROT = { admin: "Administrador", advogado: "Advogado(a)", secretaria: "Secretaria", local: "" };
 const souAdvogado = () => NV.papel !== "secretaria";
