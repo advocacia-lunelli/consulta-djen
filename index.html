@@ -751,6 +751,85 @@ details.pastaCli>summary{cursor:pointer;font-weight:700;padding:6px 0}
 details.pastaCli>summary .hint{font-weight:400}
 details.pastaCli>.card{margin:8px 0}
 
+/* ===== Visual v5: mais limpo e moderno — fundo claro neutro, cartões sem contorno pesado, botões chapados, campos e menus mais refinados ===== */
+:root{
+  --bg:#e9ecf3;--canvas-top:#e9ecf3;--surface:#fff;--line:#e3e7ef;--soft:#eff2f8;--muted:#667085;
+  --radius:16px;--r-sm:10px;
+  --shadow:0 1px 2px rgba(16,24,40,.04);
+  --shadow2:0 1px 2px rgba(16,24,40,.04),0 6px 20px -6px rgba(16,24,40,.08);
+  --shadow3:0 2px 4px rgba(16,24,40,.05),0 14px 32px -10px rgba(16,24,40,.16);
+  --ring:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);
+  --sb1:#222e52;--sb2:#1a2340;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0c1017;--canvas-top:#0c1017;--surface:#151b25;--line:#252f3d;--soft:#1c2431;--muted:#98a3b6;
+  --shadow:none;--shadow2:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -8px rgba(0,0,0,.5);--shadow3:0 16px 40px -12px rgba(0,0,0,.65);
+  --sb1:#1b2442;--sb2:#141b33;
+}}
+body{font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 420px at 100% -120px,color-mix(in srgb,var(--gold) 11%,transparent),transparent 70%),var(--bg)}
+/* cabeçalho da tela */
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;padding-top:28px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.03em;position:relative}
+h1::before,.topbar h1::before{display:none!important;content:none!important}
+h1{border-left:0!important;padding-left:0!important}
+.topbar .sub{color:var(--muted)}
+/* cartões: sem contorno marcado, sombra suave */
+.panel,.card,.kpi,.tk,.ucard,.col,.cfgnav{border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.panel{padding:22px 24px;box-shadow:var(--shadow2)}
+.panel>h2{font-size:16px;letter-spacing:-.02em;color:var(--ink)}
+.card{box-shadow:var(--shadow)}
+.card:hover,.tk:hover{box-shadow:var(--shadow2);transform:none;border-color:color-mix(in srgb,var(--accent) 24%,var(--line))}
+.kpi{box-shadow:var(--shadow2);padding:18px 20px}
+.kpi::before{width:3px;height:auto;background:var(--gold);opacity:.9;border-radius:0 3px 3px 0;left:0;top:18px;bottom:18px}
+.kpi .v{font-size:32px;letter-spacing:-.04em}
+.kpi .l{font-size:11px;letter-spacing:.09em;color:var(--muted)}
+.col{background:color-mix(in srgb,var(--soft) 70%,transparent);border-color:transparent;border-radius:14px}
+/* botões: chapados, com o mesmo azul-marinho */
+.btn{background:var(--accent)!important;box-shadow:none;border-radius:var(--r-sm);padding:9px 18px;font-weight:600;letter-spacing:0}
+.btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 86%,#fff)!important;transform:none;box-shadow:0 4px 14px -4px color-mix(in srgb,var(--accent) 55%,transparent)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.sec,.btn.danger{background:var(--surface)!important;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.btn.danger{background:transparent!important;color:var(--crit);border-color:color-mix(in srgb,var(--crit) 40%,var(--line))}
+.btn.sec:hover:not(:disabled){background:var(--soft)!important;border-color:color-mix(in srgb,var(--accent) 30%,var(--line));box-shadow:none}
+.btn.danger:hover:not(:disabled){background:var(--crit-soft)!important;box-shadow:none}
+.btn.sm{padding:5px 12px;border-radius:9px}
+/* campos e listas suspensas */
+input[type=text],input[type=url],input[type=time],input[type=date],input[type=number],input[type=email],input[type=password],input[type=search],select,textarea{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 12px;box-shadow:0 1px 1px rgba(16,24,40,.03)}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 28%,var(--line))}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:var(--ring)}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+select[multiple]{background-image:none;padding-right:12px}
+::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+/* busca global */
+#buscaGlobal,.gsearch input{border-radius:999px}
+/* sino e botões transparentes do menu */
+.navbar .btn.alsino,.navbar .alsino{background:transparent!important;box-shadow:none;border:0}
+.navbar .alsino:hover{background:rgba(255,255,255,.1)!important}
+/* menu lateral mais leve */
+@media (min-width:1100px){
+  .navbar{background:linear-gradient(180deg,var(--sb1),var(--sb2));box-shadow:none;border-right:1px solid rgba(255,255,255,.04)}
+  .nav a{border-radius:10px;font-weight:500;color:#b9c2e8}
+  .nav a:hover{background:rgba(255,255,255,.06)}
+  .nav a[aria-current=page]{background:rgba(255,255,255,.11);box-shadow:none}
+  .nav a[aria-current=page] svg{color:#e6c685}
+}
+/* abas, etiquetas e tabelas */
+.tabs button{border-radius:10px 10px 0 0;font-weight:600}
+.tag,.chip{font-weight:600;border-radius:999px;padding:2px 10px}
+table th{background:transparent;color:var(--muted);border-bottom:1px solid var(--line)}
+table tbody tr:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.tblwrap{box-shadow:var(--shadow2);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+dialog{border:0;border-radius:20px;box-shadow:var(--shadow3);padding:0}
+dialog::backdrop{background:rgba(12,18,32,.5);backdrop-filter:blur(3px)}
+.contaMenu{border-radius:16px;box-shadow:var(--shadow3)}
+details.panel>summary,.panel>summary{cursor:pointer}
+@media (prefers-color-scheme: dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a3b6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}.btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 88%,#000)!important}}
+@media print{body{background:#fff!important}}
+
 </style>
 </head>
 <body>
