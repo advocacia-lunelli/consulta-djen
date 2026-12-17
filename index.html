@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yt1CKvs7kH1e+cvLDRL3GYt7bXoWoPszzKxiq5ZNRMc=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NptwjoXBGd4yEXnKeXe4nb5QSPfBO4naLBSos7BNj5c=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202b47">
@@ -830,6 +830,88 @@ details.panel>summary,.panel>summary{cursor:pointer}
 @media (prefers-color-scheme: dark){select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a3b6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}.btn:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 88%,#000)!important}}
 @media print{body{background:#fff!important}}
 
+/* ===== 54-escritorio: Bom dia, recesso, calendário de prazo, honorários, clientes sem notícia e barra de comando ===== */
+.ndtopo{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.ndtopo:empty{display:none}
+.ndtopo .cols2{margin:0}
+.ndola h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:0;color:var(--ink)}
+.ndola p{margin:4px 0 0;color:var(--muted)}
+.ndrec{background:#fbe7a6;color:#4d3800;border-radius:12px;padding:11px 16px;font-size:14px;line-height:1.45}
+.ndrec b{color:#3a2a00}
+.ndrec ul{margin:6px 0 0 18px;padding:0}
+.ndrec li{cursor:pointer}
+.ndrec li:hover{text-decoration:underline}
+@media (prefers-color-scheme: dark){.ndrec{background:#40330f;color:#f6deaa}.ndrec b{color:#ffe7b0}}
+.ndajuda{background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-radius:var(--radius);padding:16px 18px}
+.ndajuda h3{margin:0 0 10px;font-size:15px}
+.ndcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.ndcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.ndcard:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow2)}
+.ndcard b{display:block;font-size:14px;margin-bottom:3px}
+.ndcard span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.ndlinha{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ndlinha:last-child{border-bottom:0}
+.ndlinha .ndav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);flex:none}
+.ndlinha .ndtx{flex:1;min-width:0}
+.ndlinha .ndtx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ndlinha .ndtx span{font-size:12.5px;color:var(--muted)}
+.ndlinha .acts{flex:none}
+.ndlinha input[type=checkbox]{width:18px;height:18px;flex:none;cursor:pointer}
+.ndvalor{font-weight:700;font-variant-numeric:tabular-nums}
+.ndatr{color:var(--crit)}
+.kpi.ndkatr{background:#fbe7a6}
+@media (prefers-color-scheme: dark){.kpi.ndkatr{background:#40330f}}
+/* calculadora de prazo dia a dia */
+.ndres{border-radius:12px;background:#fbe7a6;color:#3a2a00;padding:12px 16px;margin:10px 0}
+.ndres .ndrt{font-size:12px;font-weight:600;opacity:.8}
+.ndres .ndrd{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.ndres .ndrf{font-size:13px}
+@media (prefers-color-scheme: dark){.ndres{background:#40330f;color:#ffe7b0}}
+.ndcal{display:flex;flex-wrap:wrap;gap:18px}
+.ndmes{min-width:230px}
+.ndmt{font-weight:700;font-size:13px;margin-bottom:6px}
+.ndgrid{display:grid;grid-template-columns:repeat(7,30px);gap:4px}
+.ndwd{font-size:11px;color:var(--muted);text-align:center}
+.ndd{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:12.5px;border:1.5px solid transparent;font-variant-numeric:tabular-nums}
+.ndd.nao{color:color-mix(in srgb,var(--muted) 80%,transparent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--line) 90%,transparent) 0 3px,transparent 3px 6px)}
+.ndd.cont{background:color-mix(in srgb,#c2607a 20%,var(--surface));color:var(--ink)}
+.ndd.marco,.ndd.pub{border-color:var(--ink)}
+.ndd.folga{border-color:var(--accent);font-weight:700}
+.ndd.fatal{background:#f2c94c;color:#2b2000;font-weight:800;border-color:#b8860b}
+.ndleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.ndleg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1.5px solid transparent}
+.ndleg .l1{background:color-mix(in srgb,#c2607a 20%,var(--surface))}.ndleg .l2{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px)}
+.ndleg .l3{background:#f2c94c;border-color:#b8860b}.ndleg .l4{border-color:var(--ink)}.ndleg .l5{border-color:var(--accent)}
+/* análise de publicação */
+.ndsec{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.ndsec h3{margin:0 0 6px;font-size:15px}
+.ndconf{background:color-mix(in srgb,var(--crit) 7%,var(--surface));border-radius:12px;padding:12px 16px}
+.ndconf ul{margin:4px 0 0 18px;padding:0}
+.ndman{border-radius:12px}
+.ndok{font-weight:700}
+/* barra de comando */
+.ndbarra{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 92%,transparent) 30%)}
+@media (min-width:1100px){.ndbarra{left:var(--sbw);transition:left .22s ease}}
+.ndbin{max-width:980px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow3);padding:8px 8px 8px 14px}
+.ndbin textarea{flex:1;border:0!important;box-shadow:none!important;resize:none;min-height:24px;max-height:160px;padding:6px 0!important;background:transparent!important;font:inherit;line-height:1.45}
+.ndic{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
+.ndic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ndic.on{background:var(--crit);border-color:var(--crit);color:#fff}
+.ndic.ndgo{background:var(--accent);border-color:var(--accent);color:#fff}
+.ndic:disabled{opacity:.45;cursor:default}
+.ndmodo{align-self:center;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);border-radius:999px;padding:3px 10px;white-space:nowrap;cursor:pointer}
+body.nd-barra .main{padding-bottom:96px}
+#v-honorarios .hd .acts{flex-wrap:wrap;justify-content:flex-end}#honBusca{width:220px}#honResp{width:auto}
+@media print{.ndbarra{display:none!important}}
+.ndtoast{position:fixed;top:18px;right:18px;z-index:9999;max-width:420px;background:var(--ink);color:var(--surface);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow3);font-size:14px;opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;pointer-events:none}
+.ndtoast.on{opacity:1;transform:none}
+.ndtoast.err{background:var(--crit);color:#fff}
+/* diálogos: respiro interno (o tema v5 zerou o padding do <dialog>) e calendário mais largo no diálogo de prazo */
+dialog>form,dialog>.dlgbody{padding:22px 26px}
+#dlgPrazo{width:min(780px,96vw)}
+#ndDlgCorpo>.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#ndDlgCorpo>.hd h2{margin:0}
+
 </style>
 </head>
 <body>
@@ -843,6 +925,7 @@ details.panel>summary,.panel>summary{cursor:pointer}
     <a href="#secretaria" data-v="secretaria" hidden><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Secretaria<span class="bd red" id="bdSec" hidden></span></a>
     <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início<span class="bd red" id="bdOrg" hidden></span></a>
     <a href="#prazos" data-v="prazos"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/></svg>Prazos<span class="bd red" id="bdPrazo" hidden></span></a>
+    <a href="#honorarios" data-v="honorarios" hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/></svg>Honorários<span class="bd red" id="bdHon" hidden></span></a>
     <a href="#clientes" data-v="clientes" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.7.3 4.5 2.3 4.5 5.3"/></svg>Clientes</a>
     <a href="#consulta" data-v="consulta"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Consulta</a>
     <a href="#processos" data-v="processos"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Processos<span class="bd" id="bdProc" hidden></span></a>
@@ -878,17 +961,20 @@ details.panel>summary,.panel>summary{cursor:pointer}
 
 <!-- ===================== MEU PAINEL (cada advogado) ===================== -->
 <section class="view" id="v-meu" hidden>
+  <div id="ndTopoMeu"></div>
   <div class="kpis" id="meuKpis"></div>
   <div class="cols2">
     <div class="panel"><h2>Minha agenda <span class="hint">atrasados e próximos 14 dias</span></h2><div id="meuAgenda"></div></div>
     <div class="panel"><h2>Minhas tarefas <button class="btn sm" id="meuNovaTarefa" type="button">Nova tarefa</button></h2><div id="meuTarefas"></div></div>
   </div>
+  <div id="ndPainMeu"></div>
   <div class="panel"><h2>Publicações novas para mim <a class="btn sec sm" href="#advogados">Abrir todas</a></h2><div class="list" id="meuPubs"></div></div>
   <div class="panel"><h2>Meus processos <button class="btn sec sm" id="meuTodasPastas" type="button">Ver todas</button></h2><div id="meuPastas"></div></div>
 </section>
 
 <!-- ===================== SECRETARIA ===================== -->
 <section class="view" id="v-secretaria" hidden>
+  <div id="ndTopoSec"></div>
   <div class="kpis" id="secKpis"></div>
   <div class="panel"><h2>Registrar rapidamente</h2>
     <div class="grid"><label class="wide">Processo <select id="secProc"></select></label></div>
@@ -945,10 +1031,12 @@ details.panel>summary,.panel>summary{cursor:pointer}
 
 <!-- ===================== INÍCIO ===================== -->
 <section class="view" id="v-inicio" hidden>
+  <div id="ndTopoIni"></div>
   <div class="cols2">
     <div class="panel"><h2>Audiências futuras <a class="btn sec sm" href="#audiencias">Abrir</a></h2><div id="inAud"></div></div>
     <div class="panel"><h2>Prazos <a class="btn sec sm" href="#prazos">Abrir</a></h2><div id="inPrazosProc"></div></div>
   </div>
+  <div id="ndPainIni"></div>
   <div class="kpis" id="kpisInicio"></div>
   <div class="cols2">
     <div class="panel"><h2>Agenda dos próximos 14 dias <span class="hint">audiências, prazos e tarefas</span></h2><div id="orgPrazos"></div></div>
@@ -1095,6 +1183,18 @@ details.panel>summary,.panel>summary{cursor:pointer}
   <div id="crmLista"></div>
 </section>
 <datalist id="crmDlContatos"></datalist><datalist id="crmDlEmpresas"></datalist>
+
+<!-- ===================== HONORÁRIOS ===================== -->
+<section class="view" id="v-honorarios" hidden>
+  <div class="kpis" id="honKpis"></div>
+  <div class="panel">
+    <div class="hd"><h2>A receber <span class="hint">marque o quadradinho quando o dinheiro entrar</span></h2>
+      <div class="acts"><input type="search" id="honBusca" placeholder="Buscar cliente ou descrição" aria-label="Buscar honorários"><select id="honResp" aria-label="Responsável"><option value="">Todos os responsáveis</option><option>Fábio</option><option>Davi</option><option>Equipe</option></select><button class="btn sm" id="honNovo" type="button">Novo lançamento</button></div></div>
+    <div id="honAbertos"></div>
+  </div>
+  <div class="panel"><h2>Recebidos <span class="hint">últimos 90 dias; desmarque para voltar a “a receber”</span></h2><div id="honPagos"></div></div>
+  <div class="hint">Os lançamentos ficam dentro do caso do cliente no CRM (só advogados veem). “Cobrar” monta a mensagem de WhatsApp e registra a cobrança nas atividades do contato.</div>
+</section>
 
 <!-- ===================== RELATÓRIOS ===================== -->
 <section class="view" id="v-relatorios" hidden>
@@ -1250,13 +1350,17 @@ details.panel>summary,.panel>summary{cursor:pointer}
     <h2>Prazo</h2>
     <label>Descrição <input type="text" id="pzDesc" required autocomplete="off" placeholder="Ex.: Contestação, Manifestação sobre laudo"></label>
     <fieldset class="calc">
-      <legend>Calculadora (estimativa)</legend>
+      <legend>Calculadora (estimativa, dia a dia)</legend>
       <div class="grid">
-        <label>Disponibilização no DJEN <input type="date" id="pzDisp"></label>
+        <label>A contagem parte de <select id="pzMarco"><option value="disp">Saiu no Diário (disponibilização no DJEN)</option><option value="intim">Intimação/ciência no sistema (eproc, PJe)</option></select></label>
+        <label><span id="pzDispRot">Data da disponibilização</span> <input type="date" id="pzDisp"></label>
         <label>Dias <input type="number" id="pzDias" min="1" max="365" value="15"></label>
-        <label>Contagem <select id="pzTipo"><option value="uteis">Dias úteis (CPC)</option><option value="corridos">Dias corridos</option></select></label>
+        <label>Contar em <select id="pzTipo"><option value="uteis">Dias úteis (CPC/CLT)</option><option value="corridos">Dias corridos</option></select></label>
       </div>
+      <div class="acts"><label class="chk"><input type="checkbox" id="pzDobro"> Prazo em dobro (Fazenda, MP, Defensoria, litisconsortes com procuradores diferentes em autos físicos)</label>
+        <label class="chk"><input type="checkbox" id="pzSemRec"> Não para no recesso (réu preso, urgência e outras exceções)</label></div>
       <div class="acts"><button class="btn sec sm" type="button" id="pzCalc">Calcular vencimento</button><span class="hint" id="pzEst"></span></div>
+      <div id="pzRes"></div><div id="pzCal"></div>
     </fieldset>
     <div class="grid">
       <label>Vencimento (prazo fatal) <input type="date" id="pzData" required></label>
@@ -1450,7 +1554,7 @@ details.panel>summary,.panel>summary{cursor:pointer}
     <label>Resposta (rascunho)<textarea id="iaSaida" rows="12"></textarea></label>
     <div id="iaTarefas"></div>
     <div class="acts" style="justify-content:space-between">
-      <span class="acts"><button class="btn sec" type="button" id="iaCopiar">Copiar texto</button><button class="btn sec" type="button" id="iaDrive" hidden>Salvar no Drive</button></span>
+      <span class="acts"><button class="btn sec" type="button" id="iaCopiar">Copiar texto</button><button class="btn sec" type="button" id="iaVirar" title="Selecione um trecho da resposta e clique para transformá-lo em tarefa">Virar tarefa</button><button class="btn sec" type="button" id="iaDrive" hidden>Salvar no Drive</button></span>
       <button class="btn sec" type="button" id="iaFechar">Fechar</button>
     </div>
   </div>
@@ -1478,6 +1582,17 @@ details.panel>summary,.panel>summary{cursor:pointer}
     </div>
   </form>
 </dialog>
+
+<dialog id="dlgNd" class="big"><div class="dlgbody" id="ndDlgCorpo"></div></dialog>
+
+<div class="ndbarra noprint" id="ndBarra" hidden>
+  <div class="ndbin">
+    <span class="ndmodo" id="ndModo" hidden></span>
+    <textarea id="ndTxt" rows="1" placeholder="Cole uma publicação, conte um caso ou peça ajuda" aria-label="Cole uma publicação, conte um caso ou peça ajuda"></textarea>
+    <button type="button" class="ndic" id="ndMic" title="Falar (ditado do Chrome)" aria-label="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <button type="button" class="ndic ndgo" id="ndEnviar" title="Enviar (Enter)" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+</div>
 
 <div id="marca" aria-hidden="true"><i></i><b id="marcaTxt"></b></div>
 
@@ -3942,12 +4057,13 @@ function feriados(y) {
   const cc = new Date(p); cc.setDate(p.getDate() + 60); s.add(iso(cc)); // Corpus Christi
   return feriadosCache[y] = s;
 }
-function diaUtil(d) {
+const noRecesso = d => { const m = d.getMonth() + 1, dia = d.getDate(); return (m === 12 && dia >= 20) || (m === 1 && dia <= 20); };
+function diaUtil(d, semRecesso) {
   const wd = d.getDay(); if (wd === 0 || wd === 6) return false;
-  const m = d.getMonth() + 1, dia = d.getDate(); if ((m === 12 && dia >= 20) || (m === 1 && dia <= 20)) return false;
+  if (!semRecesso && noRecesso(d)) return false;
   return !feriados(d.getFullYear()).has(iso(d));
 }
-function proximoUtil(d) { const x = new Date(d); do { x.setDate(x.getDate() + 1); } while (!diaUtil(x)); return x; }
+function proximoUtil(d, semRecesso) { const x = new Date(d); do { x.setDate(x.getDate() + 1); } while (!diaUtil(x, semRecesso)); return x; }
 function estimarFatal(dispIso, dias, corridos) {
   let pub = proximoUtil(new Date(dispIso + "T12:00:00")); // publicação = 1º dia útil após a disponibilização (CPC, art. 224, §2º)
   let x = new Date(pub);
@@ -4165,6 +4281,7 @@ function pDetalhe(p) {
   if (!rc.children.length && p.cliente) rc.appendChild(btn("Criar cadastro do cliente", () => { const c = crmNovoContato({ nome: p.cliente, status: "cliente", resp: p.resp || respPadrao() }); salvarContatos(); p.clienteIds = [c.id]; salvar(); pDetalhe(p); crmAbrirContato(c.id); }, "sec"));
   if (rc.children.length) hd.appendChild(rc);
   const dr = el("div", "acts"); dr.appendChild(btn("Documentos no Drive", () => driveAbrir(driveAlvo("proc", p)), "")); if (!souSecretaria()) dr.appendChild(btn("Assistente de IA", () => iaProc(p), "")); hd.appendChild(dr);
+  if (!souSecretaria()) hd.appendChild(ndBotoesCaso(p));
   const nt = el("textarea"); nt.placeholder = "Observações do caso"; nt.value = p.nota; nt.onchange = () => { p.nota = nt.value; salvar(); }; if (!souSecretaria()) hd.appendChild(campo("Observações", nt));
   if (p._por) hd.appendChild(el("div", "hint", "Última alteração: " + p._por + (p._em ? " em " + new Date(p._em).toLocaleString("pt-BR") : "")));
   box.appendChild(hd);
@@ -4189,7 +4306,7 @@ function pAndamento(p, c) {
     const d = el("div", "pub"), h = el("div", "h"); h.append(el("b", "", br(x.data)), el("span", "tag" + (/intima/i.test(x.tipo) ? " crit" : ""), x.tipo), x.docTipo && x.docTipo !== x.tipo ? el("span", "tag", x.docTipo) : el("span"));
     if (/^https:\/\//.test(x.link)) { const a = el("a", "", "abrir documento"); a.href = x.link; a.target = "_blank"; a.rel = "noopener noreferrer"; h.appendChild(a); }
     const pz = prazoNoTexto(x.texto); if (pz) h.appendChild(el("span", "tag warn", "texto cita prazo de " + pz));
-    if (!souSecretaria()) h.appendChild(btn("Resumir com IA", () => iaResumirPub(p, x)));
+    if (!souSecretaria()) h.append(btn("Resumir com IA", () => iaResumirPub(p, x)), btn("Analisar e lançar prazo", () => ndPubAbrir({ texto: x.texto, data: x.data, procId: p.id, pubId: x.id }), ""));
     const ex = el("div", "exc", x.texto || "(sem texto)"); ex.style.cursor = "pointer"; ex.onclick = () => ex.classList.toggle("open");
     d.append(h, ex); c.appendChild(d);
   }
@@ -4233,14 +4350,15 @@ function abrirPrazo(p, v, id) {
   procDlg = p; prazoEd = id || null; prazoPub = (v && v.pubId) || null; v = v || {};
   $("pzDesc").value = v.desc || ""; $("pzData").value = v.data || ""; $("pzResp").value = v.resp || p.resp; $("pzObs").value = v.obs || "";
   $("pzDisp").value = v.disp || ""; $("pzDias").value = v.dias || "15"; $("pzTipo").value = "uteis"; $("pzEst").textContent = ""; pzInterno();
+  ndPzAbrir(v);
   $("dlgPrazo").showModal(); $(v.disp ? "pzData" : "pzDesc").focus();
 }
 function pzInterno() { const f = $("pzData").value; $("pzInt").textContent = f ? "Sugestão de prazo interno (2 dias úteis antes): " + br(prazoInterno(f)) : ""; }
 $("pzData").addEventListener("change", pzInterno);
 $("pzCalc").onclick = () => {
-  const d = $("pzDisp").value, n = +$("pzDias").value; if (!d || !n) { $("pzEst").textContent = "Informe a data da disponibilização no DJEN e o número de dias."; return; }
-  const r = estimarFatal(d, n, $("pzTipo").value === "corridos"); $("pzData").value = r.fatal; pzInterno();
-  $("pzEst").textContent = "Estimativa: publicação em " + br(r.publicacao) + ", vencimento em " + br(r.fatal) + ". Confira no calendário do tribunal (feriados locais, suspensões).";
+  const d = $("pzDisp").value, n = +$("pzDias").value; if (!d || !n) { $("pzEst").textContent = "Informe a data e o número de dias."; return; }
+  const r = ndRecalc("pz"); if (!r) return; $("pzData").value = r.fatal; pzInterno();
+  $("pzEst").textContent = "Estimativa: " + (r.marco !== r.publicacao ? "publicação em " + br(r.publicacao) + ", " : "") + "vencimento em " + br(r.fatal) + ". Confira no calendário do tribunal (feriados locais, suspensões).";
 };
 $("pzCancel").onclick = () => $("dlgPrazo").close();
 $("fPrazo").addEventListener("submit", e => {
@@ -6476,7 +6594,7 @@ function cfgAstrea(box) {
    Cada pessoa cola a própria chave de API em Integrações; ela fica só neste navegador (nunca vai para a nuvem do app nem para o backup).
    As chamadas saem direto do navegador para a Anthropic ou para o Google. Por padrão, CPF/CNPJ, telefones e e-mails são mascarados antes do envio.
    Tudo que a IA produz é rascunho para revisão do advogado. Só advogados/administrador usam (a secretaria não vê os botões). */
-const IA_PADRAO = { prov: "claude", chaveClaude: "", chaveGemini: "", modeloClaude: "claude-sonnet-5-5", modeloGemini: "gemini-flash-latest", mascara: true };
+const IA_PADRAO = { prov: "claudeai", chaveClaude: "", chaveGemini: "", modeloClaude: "claude-sonnet-5-5", modeloGemini: "gemini-flash-latest", mascara: true };
 const IA_GEMINI_RESERVA = ["gemini-flash-latest", "gemini-flash-lite-latest"]; // apelidos mantidos pelo Google: sempre apontam para um modelo ativo
 const iaCfg = () => Object.assign({}, IA_PADRAO, LS.get("ia", {}));
 const iaSalvarCfg = p => LS.setLocal("ia", Object.assign(iaCfg(), p));
@@ -6623,6 +6741,10 @@ const IA_ACOES_PROC = [
   { rot: "Resumir o andamento", prompt: "Resuma o andamento deste processo em linguagem simples (até 8 linhas): situação atual, o que aconteceu de mais importante nas últimas publicações e o que está pendente." },
   { rot: "Próximos passos e prazos a conferir", prompt: "Liste os próximos passos práticos para o escritório e os prazos que precisam ser conferidos, com a justificativa de cada um. Não afirme datas finais: indique a contagem a verificar." },
   { rot: "Mensagem ao cliente", prompt: "Redija uma mensagem curta e clara de WhatsApp ao cliente informando o andamento do processo, sem juridiquês e sem prometer resultado." },
+  { rot: "Andamentos em português claro", prompt: "Explique os andamentos (publicações) deste processo em português claro, do mais recente para o mais antigo, uma linha por andamento: data — o que aconteceu e o que isso significa para o cliente. No fim, diga em uma frase onde o caso está hoje." },
+  { rot: "Achar as falhas", prompt: "Ache as falhas e os pontos fracos deste caso, do ponto de vista do nosso cliente, e diga como reforçar cada um. Para cada ponto: o problema, por que importa, como reforçar (provas, documentos, pedidos, teses) e por onde começar. Não invente fatos; quando faltar informação, diga o que perguntar ao cliente. Marque [CONFERIR] o que depender de lei, jurisprudência ou documento fora do contexto." },
+  { rot: "O que a outra parte vai dizer", prompt: "Antecipe os argumentos que a parte contrária provavelmente vai usar (ou já usou) neste processo e, para cada um, a melhor resposta para o nosso cliente e o que precisamos ter em mãos para rebater. Seja específico ao caso e marque [CONFERIR] o que depender de documento que não está no contexto." },
+  { rot: "Preparar a audiência", prompt: "Monte um roteiro de preparação para a próxima audiência deste processo: objetivo, pontos a provar e a evitar, perguntas para o cliente e as testemunhas (e as que a outra parte pode fazer), documentos a levar, proposta de acordo (faixa e argumentos, se fizer sentido) e checklist do dia. Se não houver audiência cadastrada, faça o roteiro para a próxima audiência provável." },
   { rot: "Minuta de peça (informe os fatos)", prompt: "Redija a minuta (rascunho) da peça indicada na instrução adicional do advogado, com estrutura formal (endereçamento, fatos, fundamentos, pedidos). Deixe marcadores [CONFERIR] onde faltar informação ou onde for preciso pesquisar jurisprudência." }
 ];
 const IA_ACOES_CONTATO = [
@@ -6672,9 +6794,9 @@ async function iaResumirPub(p, x) {
 const NUVEM_SRI_OFF = false; // só os testes automáticos desligam (usam um Firebase simulado)
 const NV = { ativo: !!NUVEM_CFG, user: null, perfil: null, papel: "local", advId: null, db: null, auth: null, unsubs: [], mapas: {}, sessao: false, cadastrando: false, users: [] };
 const ACESSO = {
-  local: ["inicio", "prazos", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
-  admin: ["meu", "inicio", "prazos", "secretaria", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
-  advogado: ["meu", "inicio", "prazos", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
+  local: ["inicio", "prazos", "honorarios", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
+  admin: ["meu", "inicio", "prazos", "honorarios", "secretaria", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
+  advogado: ["meu", "inicio", "prazos", "honorarios", "clientes", "consulta", "processos", "audiencias", "crm", "relatorios", "advogados", "ajuizamentos", "jurisprudencia", "calculos", "configuracoes"],
   secretaria: ["secretaria", "inicio", "prazos", "clientes", "audiencias", "processos", "crm", "jurisprudencia", "calculos", "configuracoes"]
 };
 const PAPEL_ROT = { admin: "Administrador", advogado: "Advogado(a)", secretaria: "Secretaria", local: "" };
@@ -8461,6 +8583,7 @@ const VIEWS = {
   ajuizamentos: ["Ajuizamentos", "Novos processos contra clientes escolhidos: relatório em PDF por e-mail, com aviso pronto para WhatsApp"],
   jurisprudencia: ["Jurisprudência", "Pesquisa em fontes oficiais: Banco Nacional de Precedentes e Diário de Justiça Eletrônico Nacional (CNJ), com atalhos para os tribunais"],
   calculos: ["Cálculos", "Atualização de débitos, verbas trabalhistas, atrasados e RMI previdenciários, tributos e índices oficiais"],
+  honorarios: ["Honorários", "Atrasados, a vencer e recebidos: marque quando o dinheiro entrar e cobre pelo WhatsApp"],
   configuracoes: ["Configurações", "Conta, backup, alertas, integrações (Google, CNJ, IA), aplicativo e usuários"]
 };
 function vistaAtual() {
@@ -8483,6 +8606,11 @@ function desenharVista(v) {
   if (v === "clientes") clDesenhar();
   if (v === "jurisprudencia") juDesenhar();
   if (v === "ajuizamentos") ajAbrir();
+  if (ND_PRONTO) { // módulo 54 (carregado no fim do script)
+    if (v === "honorarios") ndHonDesenhar();
+    if (v === "inicio" || v === "meu" || v === "secretaria") ndInicio(v);
+    ndBarraAtualizar();
+  }
 }
 function atualizarTudo() { desenharVista(vistaAtual()); atualizarBadges(); }
 
@@ -8700,6 +8828,469 @@ function tjDesenhar() {
 function tjAbrir() { tjDesenhar(); tjMsg("ping"); tjSincronizar(); }
 setTimeout(() => tjMsg("ping"), 1500); // a extensão também se anuncia sozinha ao carregar
 
+
+/* ===== 54-escritorio: "Bom dia" com alerta do recesso, calculadora de prazo dia a dia, Honorários, Clientes sem notícia,
+   Colar publicação → prazo, botões do caso e barra de comando com voz =====
+   Sem IA: saudação, recesso, calendário do prazo, honorários e clientes sem notícia funcionam só com os dados do escritório.
+   Com IA: usa o provedor escolhido em Integrações; no modo grátis (Claude.ai com a assinatura) o pedido é copiado,
+   a pessoa cola no Claude.ai e traz a resposta de volta. Tudo que a IA produz é rascunho e só é gravado depois do "Conferi, pode salvar". */
+var ND_PRONTO = false; // vira true no fim deste módulo; antes disso a navegação não chama as telas daqui
+const ND = { modo: "", ouvindo: null, semNoticia: () => +LS.get("nd_semnoticia", 30) || 30, todosSem: false };
+const ND_AVISO_TIPOS = ["whatsapp", "email", "ligacao", "reuniao"];
+const ndDiaSemana = s => new Date(s + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long" });
+const ndIniciais = n => String(n || "?").split(/\s+/).filter(w => w.length > 2 || /^[A-ZÀ-Ú]/.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+const ndPrimeiroNome = n => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ""; };
+const ndTel = c => { let d = soDigitos((c && (c.tel || c.tel2)) || ""); if (!d) return ""; if (d.length <= 11) d = "55" + d; return d; };
+function ndWhats(c, texto) { const t = ndTel(c); return t ? "https://wa.me/" + t + "?text=" + encodeURIComponent(texto || "") : ""; }
+
+// ---------- aviso rápido no canto da tela
+function ndToast(t, erro) { let d = $("ndToast"); if (!d) { d = el("div", "ndtoast"); d.id = "ndToast"; d.setAttribute("role", "status"); document.body.appendChild(d); } d.textContent = t; d.classList.toggle("err", !!erro); d.classList.add("on"); clearTimeout(ND.tt); ND.tt = setTimeout(() => d.classList.remove("on"), 6000); }
+
+// ---------- diálogo genérico
+function ndDlg(titulo, montar) {
+  const d = $("dlgNd"), c = $("ndDlgCorpo"); c.textContent = "";
+  const hd = el("div", "hd"); hd.append(el("h2", "", titulo), btn("Fechar", () => d.close())); c.appendChild(hd);
+  montar(c); if (!d.open) d.showModal(); return c;
+}
+
+// ---------- calculadora de prazo, dia a dia
+function ndContar(marcoIso, dias, o) { // o: { marco: "disp" | "intim", corridos, dobro, semRecesso }
+  o = o || {}; const n = (Math.max(0, parseInt(dias, 10) || 0)) * (o.dobro ? 2 : 1); if (!/^\d{4}-\d{2}-\d{2}$/.test(marcoIso || "") || !n) return null;
+  const sr = !!o.semRecesso, base = new Date(marcoIso + "T12:00:00");
+  // Diário: a publicação é o 1º dia útil depois da disponibilização (CPC, art. 224, § 2º) e a contagem começa no dia útil seguinte (§ 3º).
+  // Intimação pelo sistema: a contagem começa no dia útil seguinte ao da ciência.
+  const pub = o.marco === "intim" ? new Date(base) : proximoUtil(base, sr), contados = []; let x = new Date(pub);
+  if (o.corridos) { for (let i = 0; i < n; i++) { x.setDate(x.getDate() + 1); contados.push(iso(x)); } while (!diaUtil(x, sr)) x.setDate(x.getDate() + 1); }
+  else for (let i = 0; i < n; i++) { x = proximoUtil(x, sr); contados.push(iso(x)); }
+  const f = new Date(x); let k = 2; while (k > 0) { f.setDate(f.getDate() - 1); if (diaUtil(f, sr)) k--; }
+  return { marco: marcoIso, publicacao: iso(pub), fatal: iso(x), folga: iso(f) < iso(pub) ? iso(pub) : iso(f), contados: new Set(contados), total: n, o };
+}
+function ndMotivo(d, sr) {
+  const wd = d.getDay(); if (wd === 0 || wd === 6) return "fim de semana";
+  if (!sr && noRecesso(d)) return "recesso forense (20/12 a 20/01)";
+  if (feriados(d.getFullYear()).has(iso(d))) return "feriado nacional / suspensão comum";
+  return "";
+}
+function ndCalendario(r) {
+  const box = el("div", "ndcal"); if (!r) return box;
+  const sr = !!r.o.semRecesso, ini = new Date(r.marco + "T12:00:00"), fim = new Date(r.fatal + "T12:00:00");
+  let m = new Date(ini.getFullYear(), ini.getMonth(), 1, 12); const ult = new Date(fim.getFullYear(), fim.getMonth(), 1, 12);
+  const meses = []; while (m <= ult && meses.length < 24) { meses.push(new Date(m)); m = new Date(m.getFullYear(), m.getMonth() + 1, 1, 12); }
+  const mostrar = meses.length > 4 ? meses.slice(0, 1).concat(meses.slice(-3)) : meses;
+  for (const mm of mostrar) {
+    const w = el("div", "ndmes"); w.appendChild(el("div", "ndmt", cap(mm.toLocaleDateString("pt-BR", { month: "long" })) + " " + mm.getFullYear()));
+    const g = el("div", "ndgrid"); for (const d of ["D", "S", "T", "Q", "Q", "S", "S"]) g.appendChild(el("span", "ndwd", d));
+    for (let i = 0; i < mm.getDay(); i++) g.appendChild(el("span"));
+    const d = new Date(mm);
+    while (d.getMonth() === mm.getMonth()) {
+      const s = iso(d), c = el("span", "ndd", String(d.getDate())), mot = ndMotivo(d, sr), tit = [];
+      if (mot) { c.classList.add("nao"); tit.push(mot); }
+      if (r.contados.has(s)) { c.classList.add("cont"); tit.push("dia contado"); }
+      if (s === r.marco) { c.classList.add("marco"); tit.push(r.o.marco === "intim" ? "intimação/ciência" : "disponibilização no Diário"); }
+      if (s === r.publicacao && r.publicacao !== r.marco) { c.classList.add("pub"); tit.push("publicação (1º dia útil seguinte)"); }
+      if (s === r.folga && s !== r.fatal) { c.classList.add("folga"); tit.push("faça até aqui para ter folga"); }
+      if (s === r.fatal) { c.classList.add("fatal"); tit.push("último dia"); }
+      c.title = br(s) + (tit.length ? " — " + tit.join(", ") : ""); g.appendChild(c); d.setDate(d.getDate() + 1);
+    }
+    w.appendChild(g); box.appendChild(w);
+  }
+  const lg = el("div", "ndleg"); for (const [c, t] of [["l4", "marco / publicação"], ["l1", "dias contados"], ["l2", "não conta (fim de semana, feriado, recesso)"], ["l5", "faça até (folga)"], ["l3", "último dia"]]) { const s = el("span"); s.append(el("i", c), document.createTextNode(t)); lg.appendChild(s); }
+  const out = el("div"); out.append(box, lg); if (meses.length > mostrar.length) out.appendChild(el("div", "hint", "Prazo longo: mostrando o mês inicial e os três últimos."));
+  return out;
+}
+function ndResumoPrazo(r) {
+  const d = el("div", "ndres");
+  d.append(el("div", "ndrt", "Último dia"), el("div", "ndrd", br(r.fatal) + ", " + ndDiaSemana(r.fatal)), el("div", "ndrf", "Faça até " + br(r.folga) + " para ter folga. " + r.total + (r.o.corridos ? " dias corridos" : " dias úteis") + (r.o.dobro ? " (em dobro)" : "") + (r.o.marco === "intim" ? ", contados da ciência em " : ", disponibilizado em ") + br(r.marco) + (r.o.marco !== "intim" ? " e publicado em " + br(r.publicacao) : "") + "."));
+  return d;
+}
+// lê os campos (prefixo pz = diálogo de prazo; pb = colar publicação), desenha o resultado e o calendário
+function ndRecalc(px) {
+  const g = id => $(px + id); if (!g("Disp")) return null;
+  const o = { marco: g("Marco").value, corridos: g("Tipo").value === "corridos", dobro: g("Dobro").checked, semRecesso: g("SemRec").checked };
+  if (g("DispRot")) g("DispRot").textContent = o.marco === "intim" ? "Data da intimação/ciência" : "Data da disponibilização";
+  const r = ndContar(g("Disp").value, g("Dias").value, o), res = g("Res"), cal = g("Cal"); res.textContent = ""; cal.textContent = "";
+  if (!r) { res.appendChild(el("div", "hint", "Informe a data e o número de dias para ver o calendário.")); return null; }
+  res.appendChild(ndResumoPrazo(r)); cal.appendChild(ndCalendario(r));
+  res.appendChild(el("div", "hint", "Considera fins de semana, feriados nacionais, Carnaval, Corpus Christi e o recesso de 20/12 a 20/01. Feriados locais, suspensões do tribunal e regras especiais (ex.: JEC, prazos em horas) não entram: confira sempre no processo."));
+  return r;
+}
+function ndPzAbrir(v) {
+  $("pzMarco").value = (v && v.marco) || "disp"; $("pzDobro").checked = !!(v && v.dobro); $("pzSemRec").checked = false;
+  $("pzRes").textContent = ""; $("pzCal").textContent = "";
+  if (v && v.disp && v.dias) { const r = ndRecalc("pz"); if (r && !$("pzData").value) { $("pzData").value = r.fatal; pzInterno(); } }
+}
+function ndCalcLigar(px, aoMudar) {
+  for (const id of ["Marco", "Disp", "Dias", "Tipo", "Dobro", "SemRec"]) { const e = $(px + id); if (e) e.addEventListener(id === "Dias" ? "input" : "change", () => { const r = ndRecalc(px); if (aoMudar) aoMudar(r); }); }
+}
+ndCalcLigar("pz", r => { if (r) { $("pzData").value = r.fatal; pzInterno(); $("pzEst").textContent = ""; } });
+function ndCalcCampos(px, v) { // mesmos campos do diálogo de prazo, montados por script (colar publicação)
+  v = v || {}; const w = el("div");
+  const g = el("div", "grid"), sel = (id, ops, val) => { const s = el("select"); s.id = px + id; optsSel(s, ops); if (val) s.value = val; return s; };
+  const inp = (id, t, val) => { const i = el("input"); i.type = t; i.id = px + id; if (val != null) i.value = val; return i; };
+  const lDisp = el("label"); const rot = el("span"); rot.id = px + "DispRot"; lDisp.append(rot, inp("Disp", "date", v.disp || ""));
+  const dias = inp("Dias", "number", v.dias || ""); dias.min = 1; dias.max = 365;
+  g.append(campo("A contagem parte de", sel("Marco", [["disp", "Saiu no Diário (disponibilização no DJEN)"], ["intim", "Intimação/ciência no sistema (eproc, PJe)"]], v.marco)), lDisp, campo("Dias", dias), campo("Contar em", sel("Tipo", [["uteis", "Dias úteis (CPC/CLT)"], ["corridos", "Dias corridos"]], v.corridos ? "corridos" : "uteis")));
+  const ch = (id, t, val) => { const l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.id = px + id; c.checked = !!val; l.append(c, document.createTextNode(t)); return l; };
+  const ac = el("div", "acts"); ac.append(ch("Dobro", "Prazo em dobro", v.dobro), ch("SemRec", "Não para no recesso (réu preso, urgência e outras exceções)", false));
+  const res = el("div"); res.id = px + "Res"; const cal = el("div"); cal.id = px + "Cal";
+  w.append(g, ac, res, cal); return w;
+}
+
+// ---------- recesso forense
+function ndRecessoJanela(ref) {
+  const d = new Date((ref || hojeIso()) + "T12:00:00"), m = d.getMonth() + 1, y = d.getFullYear();
+  if (m === 12) return { ini: y + "-12-20", fim: (y + 1) + "-01-20" }; if (m === 1 && d.getDate() <= 20) return { ini: (y - 1) + "-12-20", fim: y + "-01-20" };
+  return null;
+}
+function ndRecessoAviso(resp) {
+  const j = ndRecessoJanela(); if (!j) return null; const hoje = hojeIso(), dentro = hoje >= j.ini;
+  const meus = pzTodos().filter(x => !x.z.cumprido && (!resp || (x.z.resp || x.p.resp) === resp));
+  const antes = meus.filter(x => x.z.data >= hoje && x.z.data < j.ini), depois = meus.filter(x => x.z.data > j.fim && x.z.data <= somaDias(j.fim, 45));
+  const auds = []; for (const p of PROCS) { if (p.status === "arquivado") continue; for (const a of p.audiencias || []) if (!a.feita && a.data >= j.ini && a.data <= j.fim && (!resp || (a.resp || p.resp) === resp)) auds.push({ a, p }); }
+  const box = el("div", "ndrec"), t = el("div");
+  t.append(el("b", "", dentro ? "Recesso forense em curso: " : "Recesso forense: "), document.createTextNode("os prazos processuais ficam suspensos de " + br(j.ini).slice(0, 5) + " a " + br(j.fim).slice(0, 5) + " (CPC, art. 220; CLT, art. 775-A), sem audiências nem sessões. "));
+  if (!dentro) t.append(document.createTextNode(antes.length ? antes.length + " prazo(s) vence(m) antes de 20/12. " : "Nenhum prazo vence antes de 20/12. "));
+  t.append(document.createTextNode(depois.length ? depois.length + " prazo(s) vence(m) logo depois do recesso: os lançados pela calculadora já estão contados com a suspensão; os lançados à mão, confira." : "Os prazos lançados pela calculadora já pulam o recesso."));
+  box.appendChild(t);
+  const lst = antes.slice(0, 4).map(x => ["Antes do recesso", x]).concat(depois.slice(0, 4).map(x => ["Depois do recesso", x]));
+  if (lst.length || auds.length) {
+    const ul = el("ul"); for (const [rot, x] of lst) { const li = el("li", "", rot + ": " + br(x.z.data) + " — " + x.z.desc + " · " + (x.p.cliente || x.p.numero)); li.onclick = () => abrirPasta(x.p.id, "prazos"); ul.appendChild(li); }
+    for (const { a, p } of auds.slice(0, 3)) { const li = el("li", "", "Audiência marcada dentro do recesso: " + br(a.data) + (a.hora ? " " + a.hora : "") + " · " + (p.cliente || p.numero) + " — confira se foi mantida"); li.onclick = () => abrirPasta(p.id, "audiencias"); ul.appendChild(li); }
+    box.appendChild(ul);
+  }
+  return box;
+}
+
+// ---------- topo das telas iniciais: "Bom dia", resumo, recesso e "No que eu te ajudo agora?"
+function ndSaudacao() { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+function ndNome() { const a = meuAdv(); if (a) return "Dr. " + a.curto; const n = NV.perfil && (NV.perfil.nome || ""); if (n) return ndPrimeiroNome(n); return NV.papel === "local" ? "Dr. " + respPadrao() : ""; }
+function ndInicio(v) {
+  const topo = $(v === "meu" ? "ndTopoMeu" : v === "secretaria" ? "ndTopoSec" : "ndTopoIni"), pain = $(v === "meu" ? "ndPainMeu" : v === "inicio" ? "ndPainIni" : "");
+  if (!topo) return; topo.textContent = ""; topo.className = "ndtopo";
+  const a = v === "meu" ? meuAdv() : null, resp = a ? a.curto : "", hoje = hojeIso();
+  const ag = agendaItens().filter(e => !resp || e.resp === resp || e.resp === "Equipe"), hj = ag.filter(e => e.data === hoje), atr = ag.filter(e => agendaAtrasada(e));
+  const pzAb = pzTodos().filter(x => !x.z.cumprido && (!resp || (x.z.resp || x.p.resp) === resp)).length;
+  const ola = el("div", "ndola"), nome = ndNome();
+  ola.append(el("h2", "", ndSaudacao() + (nome ? ", " + nome : "") + "."), el("p", "", (hj.length ? hj.length + (hj.length === 1 ? " coisa para hoje" : " coisas para hoje") : "Nada marcado para hoje") + " e " + pzAb + (pzAb === 1 ? " prazo aberto" : " prazos abertos") + (atr.length ? " · " + atr.length + " atrasado(s)" : "") + "."));
+  topo.appendChild(ola);
+  const rec = ndRecessoAviso(resp); if (rec) topo.appendChild(rec);
+  // os cartões de ajuda ficam abaixo de audiências e prazos (que continuam no alto da tela); na secretaria, logo depois da saudação
+  const aj = el("div", "ndajuda"); aj.appendChild(el("h3", "", "No que eu te ajudo agora?"));
+  const cards = el("div", "ndcards"), card = (t, s, fn) => { const b = el("button", "ndcard"); b.type = "button"; b.append(el("b", "", t), el("span", "", s)); b.onclick = fn; cards.appendChild(b); };
+  if (iaDisponivel()) {
+    card("Colar uma publicação", "O prazo, o que fazer e o aviso ao cliente", () => ndPubAbrir({}));
+    card("Contar um atendimento", "Vira caso, documentos e próximos passos", () => ndBarraFoco("atendimento"));
+    card("Resolver um problema", "Pense junto: caminhos, riscos e falhas", () => ndBarraFoco("problema"));
+  }
+  card("Calcular um prazo", "Calendário dia a dia, com recesso e prazo em dobro", () => ndPubAbrir({ soCalc: true }));
+  aj.appendChild(cards);
+  if (!pain) { topo.appendChild(aj); return; } pain.textContent = ""; pain.className = "ndtopo"; pain.appendChild(aj);
+  const cols = el("div", "cols2"); cols.appendChild(ndPainelSemNoticia(resp));
+  if (podeVer("honorarios")) cols.appendChild(ndPainelHonAtr(resp));
+  pain.appendChild(cols);
+}
+
+// ---------- clientes sem notícia
+function ndUltimoAviso(c) { let u = ""; for (const x of CRM_ATIV) if (x.contatoId === c.id && x.feita && ND_AVISO_TIPOS.includes(x.tipo)) { const d = x.feitaEm || x.data || ""; if (d > u) u = d; } return u; }
+function ndSemNoticia(resp) {
+  const lim = ND.semNoticia(), hoje = hojeIso(), out = [];
+  for (const c of CRM_CONTATOS) {
+    if (c.status !== "cliente") continue; const ps = crmPastasDoContato(c).filter(p => p.status !== "arquivado"); if (!ps.length) continue;
+    if (resp && c.resp !== resp && !ps.some(p => p.resp === resp)) continue;
+    const u = ndUltimoAviso(c), dias = u ? diasEntre(u, hoje) : null; if (dias == null || dias >= lim) out.push({ c, ps, u, dias });
+  }
+  return out.sort((a, b) => (a.dias == null) - (b.dias == null) || (b.dias || 0) - (a.dias || 0) || a.c.nome.localeCompare(b.c.nome, "pt"));
+}
+function ndMarcarAvisado(c, texto, tipo) {
+  const a = crmNovaAtiv({ tipo: tipo || "whatsapp", titulo: "Aviso de andamento ao cliente", contatoId: c.id, feita: true, feitaEm: hojeIso(), nota: texto ? String(texto).slice(0, 1500) : "" });
+  salvarAtiv(); atualizarTudo(); return a;
+}
+function ndLinhaSemNoticia(x) {
+  const li = el("div", "ndlinha"), tx = el("div", "ndtx");
+  tx.append(el("b", "", x.c.nome), el("span", "", (x.u ? "Último aviso há " + x.dias + " dias" : "Nenhum aviso registrado") + " · " + x.ps.length + " processo(s)"));
+  const ac = el("div", "acts");
+  if (iaDisponivel()) ac.appendChild(btn("Avisar", () => ndAvisarCliente(x.c, x.ps), ""));
+  ac.append(btn("Já avisei", () => { ndMarcarAvisado(x.c, ""); }), btn("Abrir", () => clAbrir(x.c.id)));
+  li.append(el("span", "ndav", ndIniciais(x.c.nome)), tx, ac); return li;
+}
+function ndPainelSemNoticia(resp) {
+  const pn = el("div", "panel"), hd = el("div", "hd"), lim = ND.semNoticia(), l = ndSemNoticia(resp);
+  const s = el("select"); s.setAttribute("aria-label", "Considerar sem notícia a partir de"); optsSel(s, [["15", "15 dias"], ["30", "30 dias"], ["45", "45 dias"], ["60", "60 dias"], ["90", "90 dias"]]); s.value = String(lim); s.style.width = "auto";
+  s.onchange = () => { LS.setLocal("nd_semnoticia", +s.value); atualizarTudo(); };
+  const hh = el("h2", "", "Clientes sem notícia "); hh.appendChild(el("span", "hint", l.length + " há " + lim + "+ dias")); hd.append(hh, s); pn.appendChild(hd);
+  if (!l.length) { pn.appendChild(el("div", "hint", CRM_CONTATOS.some(c => c.status === "cliente") ? "Todos os clientes com processo ativo foram avisados nos últimos " + lim + " dias." : "Cadastre os clientes (status “Cliente”) e ligue-os às pastas dos processos para acompanhar os avisos.")); return pn; }
+  const lista = el("div"); for (const x of l.slice(0, 5)) lista.appendChild(ndLinhaSemNoticia(x)); pn.appendChild(lista);
+  if (l.length > 5) pn.appendChild(btn("Ver todos (" + l.length + ")", () => ndDlg("Clientes sem notícia (" + l.length + ")", c => { c.appendChild(el("div", "hint", "Clientes com processo ativo e sem aviso (WhatsApp, e-mail, ligação ou reunião registrados no CRM) há " + lim + " dias ou mais.")); for (const x of l) c.appendChild(ndLinhaSemNoticia(x)); })));
+  pn.appendChild(el("div", "hint", "Conta como aviso a última atividade concluída de WhatsApp, e-mail, ligação ou reunião no cadastro do cliente."));
+  return pn;
+}
+const ND_PROMPT_AVISO = "Escreva um aviso curto de WhatsApp para o cliente contando como está o caso hoje (considere todos os processos do contexto). Comece com \"Olá, [primeiro nome do cliente]! Tudo bem?\". Linguagem simples, sem juridiquês e cordial: o que aconteceu de mais recente, o que vem a seguir e, se houver, o que precisamos que o cliente providencie. Não prometa resultado e não invente fatos, datas ou valores que não estejam no contexto. Termine com \"Qualquer dúvida, é só chamar. Advocacia Lunelli\". Responda só com o texto da mensagem.";
+function ndCtxCliente(c, ps) { return iaCtxContato(c) + "\n\n" + ps.slice(0, 4).map(iaCtxProc).join("\n\n"); }
+async function ndAvisarCliente(c, ps) {
+  ps = ps || crmPastasDoContato(c).filter(p => p.status !== "arquivado");
+  if ($("dlgNd").open) $("dlgNd").close();
+  iaAbrir({ titulo: "aviso para " + c.nome, ctx: ndCtxCliente(c, ps), acoes: [{ rot: "Escrever o aviso de novo", prompt: ND_PROMPT_AVISO }], alvoDrive: driveAlvo("contato", c) });
+  await iaRodar(ND_PROMPT_AVISO); ndAcoesAviso(c);
+}
+function ndAcoesAviso(c) {
+  const txt = $("iaSaida").value.trim(); if (!txt) return; const box = $("iaTarefas"); box.textContent = "";
+  const ac = el("div", "acts"), w = ndWhats(c, txt);
+  const bm = btn("Copiar e marcar como avisado", async () => { await crmCopiar($("iaSaida").value); ndMarcarAvisado(c, $("iaSaida").value); bm.disabled = true; bm.textContent = "Copiado e registrado ✔"; }, "");
+  ac.appendChild(bm);
+  if (w) { const a = el("a", "btn sm sec", "Abrir no WhatsApp"); a.href = w; a.target = "_blank"; a.rel = "noopener"; a.onclick = () => { a.href = ndWhats(c, $("iaSaida").value); }; ac.appendChild(a); }
+  box.append(el("h3", "", "Para " + c.nome), ac, el("div", "hint", "Revise o texto acima antes de enviar. Ao marcar como avisado, o aviso entra nas atividades do cliente no CRM e ele sai da lista “Clientes sem notícia”."));
+}
+
+// ---------- honorários (lançamentos ficam no caso do CRM: n.hon = [{ id, venc, valor, desc, pago, pagoEm }])
+function ndHonTodos() { const out = []; for (const n of CRM_NEGOCIOS) for (const h of n.hon || []) out.push({ h, n, c: crmContato(n.contatoId) }); return out; }
+const ndMes = s => String(s || "").slice(0, 7);
+function ndSomaMeses(s, k) { const [y, m, d] = s.split("-").map(Number), alvo = new Date(y, m - 1 + k, 1, 12), ult = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate(); alvo.setDate(Math.min(d, ult)); return iso(alvo); }
+function ndHonFiltro(resp, q) { const nq = norm(q || ""); return x => (!resp || (x.n.resp || "") === resp) && (!nq || norm((x.c ? x.c.nome : "") + " " + x.h.desc + " " + x.n.titulo).includes(nq)); }
+function ndHonBadge() { const b = $("bdHon"); if (!b) return; const n = souSecretaria() ? 0 : ndHonTodos().filter(x => !x.h.pago && x.h.venc < hojeIso()).length; b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
+function ndHonLinha(x, compacto) {
+  const { h, n, c } = x, hoje = hojeIso(), atr = !h.pago && h.venc < hoje, li = el("div", "ndlinha");
+  const cb = el("input"); cb.type = "checkbox"; cb.checked = !!h.pago; cb.title = h.pago ? "Desmarcar (volta para a receber)" : "Marcar como recebido hoje";
+  cb.onchange = () => { h.pago = cb.checked; h.pagoEm = cb.checked ? hojeIso() : ""; salvarNegocios(); atualizarTudo(); };
+  const tx = el("div", "ndtx"), v = el("b", "ndvalor", brl(h.valor || 0));
+  const sit = h.pago ? "recebido em " + br(h.pagoEm) : atr ? "atrasado há " + diasEntre(h.venc, hoje) + " dia(s)" : h.venc === hoje ? "vence hoje" : "vence " + br(h.venc);
+  const sub = el("span"); sub.append(document.createTextNode((c ? c.nome : "Cliente não informado") + " · " + (h.desc || n.titulo || "Honorários") + ", "), el("span", atr ? "ndatr" : "", sit)); tx.append(v, sub);
+  const ac = el("div", "acts"); if (!h.pago) ac.appendChild(btn("Cobrar", () => ndCobrar(x), atr ? "" : "sec")); if (!compacto) ac.appendChild(btn("Editar", () => ndHonEditar(x)));
+  li.append(cb, tx, ac); return li;
+}
+function ndPainelHonAtr(resp) {
+  const pn = el("div", "panel"), hd = el("div", "hd"), hoje = hojeIso(), l = ndHonTodos().filter(x => !x.h.pago && x.h.venc < hoje && (!resp || x.n.resp === resp)).sort((a, b) => a.h.venc.localeCompare(b.h.venc));
+  const a = el("a", "btn sec sm", "Abrir"); a.href = "#honorarios"; const hh = el("h2", "", "Honorários atrasados "); hh.appendChild(el("span", "hint", l.length ? brl(l.reduce((s, x) => s + (+x.h.valor || 0), 0)) : "")); hd.append(hh, a); pn.appendChild(hd);
+  if (!l.length) { pn.appendChild(el("div", "hint", ndHonTodos().length ? "Nenhuma parcela atrasada." : "Nenhum honorário lançado ainda. Em Honorários, use “Novo lançamento”.")); return pn; }
+  for (const x of l.slice(0, 5)) pn.appendChild(ndHonLinha(x, true)); if (l.length > 5) pn.appendChild(el("div", "hint", "+ " + (l.length - 5) + " parcela(s) atrasada(s) na tela Honorários."));
+  return pn;
+}
+function ndHonDesenhar() {
+  ndHonBadge(); const box = $("honAbertos"); if (!box) return;
+  if (!$("honNovo").dataset.ok) { $("honNovo").dataset.ok = 1; $("honNovo").onclick = () => ndHonNovo(); $("honBusca").addEventListener("input", ndHonDesenhar); $("honResp").onchange = ndHonDesenhar; }
+  const hoje = hojeIso(), mes = ndMes(hoje), todos = ndHonTodos(), f = ndHonFiltro($("honResp").value, $("honBusca").value), l = todos.filter(f);
+  const abertos = l.filter(x => !x.h.pago).sort((a, b) => a.h.venc.localeCompare(b.h.venc)), pagos = l.filter(x => x.h.pago && x.h.pagoEm >= somaDias(hoje, -90)).sort((a, b) => b.h.pagoEm.localeCompare(a.h.pagoEm));
+  const soma = a => a.reduce((s, x) => s + (+x.h.valor || 0), 0), atr = abertos.filter(x => x.h.venc < hoje), mesAb = abertos.filter(x => x.h.venc >= hoje && ndMes(x.h.venc) === mes), rec = l.filter(x => x.h.pago && ndMes(x.h.pagoEm) === mes);
+  const k = $("honKpis"); k.textContent = "";
+  const K = (v, t, s, cls) => { const d = el("div", "kpi" + (cls ? " " + cls : "")); d.append(el("div", "v", v), el("div", "l", t)); if (s) d.appendChild(el("div", "s", s)); return d; };
+  k.append(K(brl(soma(atr)), "Atrasado", atr.length + " parcela(s)", atr.length ? "ndkatr" : ""), K(brl(soma(mesAb)), "Ainda vence este mês", mesAb.length + " parcela(s)"), K(brl(soma(rec)), "Recebido este mês", rec.length + " parcela(s)"), K(brl(soma(abertos)), "Total a receber", abertos.length + " parcela(s)"));
+  box.textContent = "";
+  if (!abertos.length) box.appendChild(el("div", "empty", todos.length ? "Nada a receber com estes filtros." : "Nenhum honorário lançado. Clique em “Novo lançamento” e informe o cliente, o valor e as parcelas."));
+  for (const x of abertos) box.appendChild(ndHonLinha(x));
+  const pg = $("honPagos"); pg.textContent = ""; if (!pagos.length) pg.appendChild(el("div", "hint", "Nenhum recebimento nos últimos 90 dias.")); for (const x of pagos) pg.appendChild(ndHonLinha(x));
+}
+function ndHonNovo(pre) {
+  pre = pre || {};
+  ndDlg("Novo lançamento de honorários", c => {
+    const dl = el("datalist"); dl.id = "ndDlCli"; for (const x of CRM_CONTATOS.slice().sort((a, b) => (a.status === "cliente" ? 0 : 1) - (b.status === "cliente" ? 0 : 1) || a.nome.localeCompare(b.nome, "pt"))) { const o = el("option"); o.value = x.nome; dl.appendChild(o); }
+    const iCli = el("input"); iCli.type = "text"; iCli.setAttribute("list", "ndDlCli"); iCli.autocomplete = "off"; iCli.placeholder = "Nome do cliente (do cadastro do CRM)"; iCli.value = pre.cliente || "";
+    const sCaso = el("select"), iDesc = el("input"), iVal = el("input"), iVen = el("input"), iN = el("input"), sResp = el("select"), msg = el("div", "msg"); msg.hidden = true;
+    iDesc.type = "text"; iDesc.value = "Honorários contratuais"; iVal.type = "text"; iVal.inputMode = "decimal"; iVal.placeholder = "R$ 0,00"; iVen.type = "date"; iVen.value = somaDias(hojeIso(), 30); iN.type = "number"; iN.min = 1; iN.max = 120; iN.value = 1;
+    optsSel(sResp, RESPS.filter(r => r !== "Secretaria").map(r => [r, r])); sResp.value = respPadrao() === "Secretaria" ? "Equipe" : respPadrao();
+    const casos = () => { const ct = crmAchaContatoPorNome(iCli.value); sCaso.textContent = ""; const ops = (ct ? crmNegociosDoContato(ct.id) : []).map(n => [n.id, (n.titulo || "Caso") + (n.status === "ganho" ? " (contratado)" : n.status === "perdido" ? " (perdido)" : " (em aberto)")]); optsSel(sCaso, ops.concat([["", "Novo caso contratado (criado no CRM)"]])); const g = ct && crmNegociosDoContato(ct.id).find(n => n.status === "ganho"); if (g) sCaso.value = g.id; };
+    iCli.addEventListener("change", casos); casos();
+    const bProp = btn("Preencher pela proposta do caso", () => { const n = crmNegocio(sCaso.value); if (!n || !n.prop) { msg.hidden = false; msg.textContent = "Escolha um caso com proposta preenchida no CRM."; return; } const p = n.prop, v = +n.valor || 0, par = Math.max(1, +p.parcelas || 1); iN.value = par; iVal.value = (p.tipo === "mensal" ? v : Math.max(0, v - (p.entrada || 0)) / par).toLocaleString("pt-BR", { minimumFractionDigits: 2 }); iDesc.value = p.tipo === "mensal" ? "Honorários mensais" : "Honorários contratuais"; msg.hidden = false; msg.textContent = "Preenchido pela proposta: confira o valor e o 1º vencimento." + (p.entrada ? " A entrada de " + brl(p.entrada) + " não entrou: lance à parte, se ainda não foi paga." : ""); });
+    const g = el("div", "grid"); const lc = campo("Cliente", iCli); lc.classList.add("wide");
+    g.append(lc, campo("Caso", sCaso), campo("Descrição", iDesc), campo("Valor de cada parcela (R$)", iVal), campo("1º vencimento", iVen), campo("Nº de parcelas (mensais)", iN), campo("Responsável", sResp));
+    const ac = el("div", "acts"); ac.append(btn("Salvar lançamento", () => {
+      msg.hidden = true; const nome = iCli.value.trim(), v = lerValorBR(iVal.value), n = Math.max(1, Math.min(120, parseInt(iN.value, 10) || 1));
+      if (!nome || !v || !iVen.value) { msg.hidden = false; msg.className = "msg err"; msg.textContent = "Informe o cliente, o valor e o 1º vencimento."; return; }
+      let ct = crmAchaContatoPorNome(nome); if (!ct) { ct = crmNovoContato({ nome, status: "cliente", resp: sResp.value }); salvarContatos(); }
+      let neg = sCaso.value ? crmNegocio(sCaso.value) : null;
+      if (!neg) neg = crmNovoNegocio({ titulo: "Honorários — " + nome, contatoId: ct.id, status: "ganho", fechadoEm: hojeIso(), valor: v * n, resp: sResp.value });
+      neg.hon = (neg.hon || []).concat(Array.from({ length: n }, (_, i) => ({ id: uid(), venc: ndSomaMeses(iVen.value, i), valor: v, desc: iDesc.value.trim() + (n > 1 ? " — parcela " + (i + 1) + " de " + n : ""), pago: false, pagoEm: "" })));
+      salvarNegocios(); $("dlgNd").close(); atualizarTudo();
+    }, ""), bProp);
+    c.append(dl, g, ac, msg, el("div", "hint", "O lançamento fica no caso do cliente no CRM (visível só para advogados). Parcelas mensais no mesmo dia do mês; se o mês for mais curto, cai no último dia."));
+  });
+}
+function ndHonEditar(x) {
+  const { h, n, c } = x;
+  ndDlg("Lançamento — " + (c ? c.nome : n.titulo), b => {
+    const iDesc = el("input"), iVal = el("input"), iVen = el("input"), iPg = el("input"), cPg = el("input");
+    iDesc.type = "text"; iDesc.value = h.desc || ""; iVal.type = "text"; iVal.inputMode = "decimal"; iVal.value = (+h.valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 }); iVen.type = "date"; iVen.value = h.venc; iPg.type = "date"; iPg.value = h.pagoEm || ""; cPg.type = "checkbox"; cPg.checked = !!h.pago;
+    const lp = el("label", "chk"); lp.append(cPg, document.createTextNode("Recebido"));
+    const g = el("div", "grid"); const ld = campo("Descrição", iDesc); ld.classList.add("wide"); g.append(ld, campo("Valor (R$)", iVal), campo("Vencimento", iVen), campo("Recebido em", iPg));
+    const ac = el("div", "acts");
+    ac.append(btn("Salvar", () => { const v = lerValorBR(iVal.value); if (!v || !iVen.value) return; Object.assign(h, { desc: iDesc.value.trim(), valor: v, venc: iVen.value, pago: cPg.checked, pagoEm: cPg.checked ? (iPg.value || hojeIso()) : "" }); salvarNegocios(); $("dlgNd").close(); atualizarTudo(); }, ""),
+      btn("Excluir lançamento", () => { if (!confirm("Excluir este lançamento de honorários?")) return; n.hon = (n.hon || []).filter(y => y.id !== h.id); salvarNegocios(); $("dlgNd").close(); atualizarTudo(); }, "danger"));
+    if (c) ac.appendChild(btn("Abrir cadastro do cliente", () => { $("dlgNd").close(); crmAbrirContato(c.id); }));
+    b.append(g, lp, ac);
+  });
+}
+function ndCobrar(x) {
+  const { h, n, c } = x, atr = h.venc < hojeIso();
+  const txt = "Olá, " + (ndPrimeiroNome(c && c.nome) || "tudo bem") + "! Tudo bem? Passando para lembrar " + (atr ? "da parcela de honorários que venceu em " : "da parcela de honorários que vence em ") + br(h.venc) + ", no valor de " + brl(+h.valor || 0) + (h.desc ? " (" + h.desc + ")" : "") + ". Se já fez o pagamento, por favor desconsidere e nos envie o comprovante. Qualquer dúvida, é só chamar. Advocacia Lunelli";
+  ndDlg("Cobrar — " + (c ? c.nome : n.titulo), b => {
+    const t = el("textarea"); t.rows = 6; t.value = txt; const ac = el("div", "acts"), w = ndWhats(c, txt), st = el("div", "hint");
+    const reg = () => { if (!c) return; crmNovaAtiv({ tipo: "whatsapp", titulo: "Cobrança de honorários (" + brl(+h.valor || 0) + ", venc. " + br(h.venc) + ")", contatoId: c.id, negocioId: n.id, feita: true, feitaEm: hojeIso(), nota: t.value.slice(0, 1500) }); salvarAtiv(); h.cobradoEm = hojeIso(); salvarNegocios(); st.textContent = "Cobrança registrada nas atividades do cliente."; };
+    ac.appendChild(btn("Copiar e registrar cobrança", async () => { const ok = await crmCopiar(t.value); reg(); st.textContent = (ok ? "Copiado. " : "") + st.textContent; }, ""));
+    if (w) { const a = el("a", "btn sm sec", "Abrir no WhatsApp"); a.href = w; a.target = "_blank"; a.rel = "noopener"; a.onclick = () => { a.href = ndWhats(c, t.value); reg(); }; ac.appendChild(a); }
+    else ac.appendChild(el("span", "hint", "Sem telefone no cadastro do cliente: copie e envie pelo seu WhatsApp."));
+    b.append(t, ac, st); if (h.cobradoEm) b.appendChild(el("div", "hint", "Última cobrança registrada: " + br(h.cobradoEm) + "."));
+  });
+}
+
+// ---------- IA no modo grátis (copiar/colar) dentro dos diálogos deste módulo
+function ndManual(box, prompt) {
+  return new Promise((ok, no) => {
+    const as = iaAssist() || IA_ASSIST.claudeai, w = el("div", "intpasso ndman"); box.textContent = "";
+    w.append(el("b", "", as.nome + " — modo grátis (com a sua assinatura)"), el("div", "hint", "1) Clique em “Abrir o " + as.nome + "”: o pedido vai preenchido (e também fica copiado; se não aparecer, cole com Ctrl+V). 2) Espere a resposta. 3) Copie a resposta inteira e cole no campo abaixo."));
+    const q = encodeURIComponent(prompt), a = el("a", "btn sm", "Abrir o " + as.nome); a.href = as.url + (iaCfg().prov === "claudeai" && q.length < 6500 ? "?q=" + q : ""); a.target = "_blank"; a.rel = "noopener"; a.onclick = () => { crmCopiar(prompt); };
+    const bc = btn("Copiar o pedido", async () => { bc.textContent = (await crmCopiar(prompt)) ? "Copiado ✔" : "Não copiou: abra “Ver o pedido”"; });
+    const det = el("details"), tp = el("textarea"); tp.rows = 5; tp.readOnly = true; tp.value = prompt; det.append(el("summary", "", "Ver o pedido"), tp);
+    const resp = el("textarea"); resp.rows = 6; resp.placeholder = "Cole aqui a resposta do " + as.nome; const msg = el("div", "hint");
+    const a1 = el("div", "acts"), a2 = el("div", "acts"); a1.append(a, bc);
+    a2.append(btn("Usar resposta", () => { const t = resp.value.trim(); if (!t) { msg.textContent = "Cole a resposta antes."; return; } box.textContent = ""; ok(t); }, ""), btn("Cancelar", () => { box.textContent = ""; const e = new Error("Cancelado."); e.cancelado = true; no(e); }));
+    w.append(a1, det, resp, a2, msg); box.appendChild(w);
+  });
+}
+async function ndPerguntar(box, texto, max) {
+  if (iaAssist()) return ndManual(box, IA_SISTEMA + "\n\n" + texto);
+  box.textContent = ""; box.appendChild(el("div", "msg", "Consultando a IA…"));
+  try { return await iaPerguntar(IA_SISTEMA, [{ role: "user", content: texto }], max); } finally { box.textContent = ""; }
+}
+
+// ---------- colar publicação → prazo, tarefas e aviso ao cliente ("Conferi, pode salvar")
+const ND_PROMPT_PUB = 'Analise a "PUBLICAÇÃO EM ANÁLISE" e responda SOMENTE com um JSON válido, sem nenhum texto fora dele, neste formato: {"resumo":"o que a publicação diz, em português claro, 2 a 4 frases","tipo":"intimação|sentença|despacho|decisão|ato ordinatório|citação|pauta de audiência|outro","providencia":"nome curto do ato a praticar (ex.: Especificação de provas, Réplica, Recurso inominado) ou vazio","prazo":{"indicado":true,"dias":10,"dias_uteis":true,"dobro":false,"observacao":"de onde saiu o prazo (texto da publicação ou lei)"},"o_que_fazer":"2 a 4 frases práticas: o que o escritório deve fazer e por quê","tarefas":[{"titulo":"ação prática","dias":2,"prioridade":"alta|normal|baixa"}],"aviso_cliente":"mensagem curta de WhatsApp ao cliente, simples, sem juridiquês, sem prometer resultado","conferir":["pontos a conferir no original"]}. Regras: se o texto não indicar prazo e a lei aplicável não for evidente, use "indicado": false e "dias": null. Nos processos cíveis e trabalhistas o prazo é em dias úteis, salvo indicação. "dias" das tarefas = dias corridos a partir de hoje; no máximo 5 tarefas. Não invente fatos, nomes ou datas.';
+function ndAcharData(t) {
+  const m = /disponibiliza[çc][ãa]o[^0-9]{0,40}(\d{2})\/(\d{2})\/(\d{4})/i.exec(t || "") || /data\s+de\s+publica[çc][ãa]o[^0-9]{0,20}(\d{2})\/(\d{2})\/(\d{4})/i.exec(t || "");
+  return m ? m[3] + "-" + m[2] + "-" + m[1] : "";
+}
+function ndPubAbrir(pre) {
+  pre = pre || {}; const soCalc = !!pre.soCalc;
+  ndDlg(soCalc ? "Calcular um prazo" : "Colar uma publicação", c => {
+    const S = { p: pre.procId ? PROCS.find(x => x.id === pre.procId) : null, j: null };
+    const tx = el("textarea"); tx.rows = soCalc ? 3 : 7; tx.placeholder = soCalc ? "Opcional: cole a publicação para achar o processo, a data e o prazo" : "Cole aqui a publicação ou a intimação (texto do DJEN, eproc, PJe…)"; tx.value = pre.texto || "";
+    const sP = el("select"), info = el("div", "hint"), area = el("div"), ia = el("div"), out = el("div");
+    const procs = () => { sP.textContent = ""; optsSel(sP, [["", "Processo: escolha ou cole a publicação com o número"]].concat(PROCS.filter(x => x.status !== "arquivado").map(x => [x.id, x.numero + (x.cliente ? " — " + x.cliente : "")]))); if (S.p) sP.value = S.p.id; };
+    const ler = () => {
+      const t = tx.value, nums = [...new Set((t.match(RE_CNJ) || []).map(chaveDe).filter(dvCnjOk))], achado = nums.map(procPorChave).find(Boolean);
+      if (achado && !pre.procId) S.p = achado; procs(); info.textContent = "";
+      if (S.p) info.textContent = "Processo: " + S.p.numero + (S.p.cliente ? " — " + S.p.cliente : "") + " · responsável " + (S.p.resp || "—");
+      else if (nums.length) { info.append(document.createTextNode("O processo " + mascara(nums[0]) + " não está cadastrado. ")); const b = btn("Cadastrar agora (busca no DJEN)", async () => { b.disabled = true; b.textContent = "Cadastrando…"; try { const ids = await cadastrarNumeros(mascara(nums[0]), { resp: respPadrao() }, () => {}); S.p = PROCS.find(x => x.id === ids[0]) || procPorChave(nums[0]); ler(); } catch (e) { b.textContent = "Não consegui: " + (e.message || e); } }); info.appendChild(b); }
+      const d = ndAcharData(t); if (d && $("pbDisp") && !$("pbDisp").dataset.mexido) { $("pbDisp").value = d; ndRecalc("pb"); }
+      const pz = prazoNoTexto(t), mm = /(\d{1,3})\s*dias?/.exec(pz); if (mm && $("pbDias") && !$("pbDias").dataset.mexido) { $("pbDias").value = mm[1]; ndRecalc("pb"); }
+    };
+    sP.onchange = () => { S.p = PROCS.find(x => x.id === sP.value) || null; ler(); };
+    tx.addEventListener("input", ler);
+    const lt = campo(soCalc ? "Publicação (opcional)" : "Publicação", tx); lt.classList.add("wide");
+    c.append(lt, campo("Processo", sP), info);
+    // calculadora (sempre visível)
+    const calc = el("div", "ndsec"); calc.append(el("h3", "", "Prazo"), ndCalcCampos("pb", { disp: pre.data || ndAcharData(pre.texto) || hojeIso(), dias: (/(\d{1,3})\s*dias?/.exec(prazoNoTexto(pre.texto)) || [])[1] || "" }));
+    const iDesc = el("input"); iDesc.type = "text"; iDesc.placeholder = "Ex.: Especificação de provas"; iDesc.id = "pbDesc"; const ld = campo("Descrição do prazo", iDesc); ld.classList.add("wide"); calc.appendChild(ld);
+    // ações
+    const acoes = el("div", "acts");
+    if (iaDisponivel() && !soCalc) acoes.appendChild(btn("Analisar com IA", () => ndPubAnalisar(S, tx.value, ia, out), ""));
+    if (!soCalc) acoes.appendChild(el("span", "hint", iaDisponivel() ? "A IA explica a publicação, sugere o prazo, as tarefas e o aviso ao cliente. Nada é salvo antes de você conferir." : ""));
+    c.append(acoes, ia, out, calc);
+    const fim = el("div", "acts ndsec"), st = el("div", "msg"); st.hidden = true;
+    fim.append(btn("Conferi, pode salvar", () => ndPubSalvar(S, st, pre), ""), el("span", "hint", "Grava o prazo no processo" + (soCalc ? "" : " e, se marcados, as tarefas e o registro do aviso ao cliente") + "."));
+    c.append(fim, st);
+    ndCalcLigar("pb"); for (const id of ["pbDisp", "pbDias"]) $(id).addEventListener("input", () => { $(id).dataset.mexido = 1; });
+    procs(); ler(); ndRecalc("pb"); if (!soCalc && !tx.value) setTimeout(() => tx.focus(), 50);
+  });
+}
+async function ndPubAnalisar(S, texto, ia, out) {
+  if (!texto.trim()) { ia.textContent = ""; ia.appendChild(el("div", "msg err", "Cole a publicação primeiro.")); return; }
+  const ctx = (S.p ? iaCtxProc(S.p) + "\n\n" : "") + "PUBLICAÇÃO EM ANÁLISE:\n" + iaMascara(texto.slice(0, 6000)), pedido = "CONTEXTO:\n" + ctx + "\n\nPEDIDO:\n" + ND_PROMPT_PUB;
+  out.textContent = "";
+  let j; try { j = iaJson(await ndPerguntar(ia, pedido, 1800)); } catch (e) { if (!e.cancelado) { ia.textContent = ""; ia.appendChild(el("div", "msg err", e.message || String(e))); } return; }
+  S.j = j; const pz = j.prazo || {};
+  const sec = (t, ...filhos) => { const d = el("div", "ndsec"); d.appendChild(el("h3", "", t)); d.append(...filhos); out.appendChild(d); return d; };
+  sec("Em português claro", el("p", "", j.resumo || "—"));
+  if (j.o_que_fazer) sec("O que fazer agora", el("p", "", j.o_que_fazer));
+  if (pz.indicado && pz.dias) { $("pbDias").value = pz.dias; $("pbTipo").value = pz.dias_uteis === false ? "corridos" : "uteis"; $("pbDobro").checked = !!pz.dobro; ndRecalc("pb"); }
+  if (!$("pbDesc").value) $("pbDesc").value = j.providencia || (pz.indicado ? "Prazo da " + (j.tipo || "intimação") : "");
+  if (pz.observacao) out.appendChild(el("div", "hint", "Prazo segundo a IA: " + (pz.indicado ? (pz.dias || "?") + (pz.dias_uteis === false ? " dias corridos" : " dias úteis") + (pz.dobro ? " (em dobro)" : "") : "não indicado") + " — " + pz.observacao + ". A data foi calculada pelo calendário abaixo, não pela IA."));
+  const ts = (j.tarefas || []).filter(t => t && t.titulo).slice(0, 5); S.tch = [];
+  if (ts.length) { const d = sec("Tarefas sugeridas"); for (const t of ts) { const l = el("label", "chk"), cb = el("input"); cb.type = "checkbox"; cb.checked = true; S.tch.push([cb, t]); l.append(cb, el("span", "tag", "em " + (+t.dias || 0) + " dia(s)"), document.createTextNode(" " + t.titulo)); if (t.prioridade === "alta") l.appendChild(el("span", "tag crit", "alta")); d.appendChild(l); } }
+  if (j.aviso_cliente) {
+    const av = el("textarea"); av.rows = 4; av.value = j.aviso_cliente; S.aviso = av; const cl = S.p ? crmContatosDaPasta(S.p)[0] : null, ac = el("div", "acts");
+    ac.appendChild(btn("Copiar aviso", async () => { await crmCopiar(av.value); }));
+    if (cl && ndTel(cl)) { const a = el("a", "btn sm sec", "Abrir no WhatsApp"); a.href = "#"; a.target = "_blank"; a.rel = "noopener"; a.onclick = () => { a.href = ndWhats(cl, av.value); }; ac.appendChild(a); }
+    const lr = el("label", "chk"), cr = el("input"); cr.type = "checkbox"; S.avisado = cr; lr.append(cr, document.createTextNode(cl ? " Registrar que avisei " + cl.nome + " (sai de “Clientes sem notícia”)" : " (sem cadastro de cliente ligado a esta pasta para registrar o aviso)")); cr.disabled = !cl;
+    sec("Aviso para o cliente", av, ac, lr);
+  }
+  const conf = el("div", "ndconf"), ul = el("ul"); for (const t of (j.conferir || []).concat(["Se a data de disponibilização usada no calendário é a que consta no Diário/sistema.", "Se o tribunal teve feriado local ou suspensão de expediente no período."])) ul.appendChild(el("li", "", t));
+  conf.append(el("b", "", "Confira no original"), ul); out.appendChild(conf);
+}
+function ndPubSalvar(S, st, pre) {
+  const m = (t, e) => { st.hidden = false; st.className = "msg" + (e ? " err" : ""); st.textContent = t; };
+  const p = S.p; if (!p) return m("Escolha o processo (ou cole a publicação com o número) antes de salvar.", true);
+  const r = ndRecalc("pb"), desc = $("pbDesc").value.trim(); if (!r) return m("Informe a data e os dias do prazo.", true); if (!desc) { $("pbDesc").focus(); return m("Dê um nome ao prazo (ex.: Especificação de provas).", true); }
+  p.prazos.push({ id: uid(), desc, data: r.fatal, resp: p.resp, obs: "Calculado no Lunelli Office: " + r.total + (r.o.corridos ? " dias corridos" : " dias úteis") + (r.o.dobro ? " (em dobro)" : "") + (r.o.marco === "intim" ? ", da ciência em " : ", disponibilização em ") + br(r.marco) + ". Faça até " + br(r.folga) + "." });
+  if (pre.pubId) p.ignoradas.push(pre.pubId);
+  let nt = 0; for (const [cb, t] of S.tch || []) { if (!cb.checked) continue; const dt = somaDias(hojeIso(), Math.max(0, +t.dias || 0)); TAREFAS.push({ id: uid(), criada: Date.now(), titulo: String(t.titulo).slice(0, 200) + (p.cliente ? " — " + p.cliente : ""), proc: p.numero, cli: p.cliente || "", resp: p.resp || "Equipe", prazo: dt > r.fatal ? r.folga : dt, prio: t.prioridade === "alta" ? "alta" : t.prioridade === "baixa" ? "baixa" : "normal", status: "fazer", nota: "Sugerida pela IA a partir da publicação e conferida antes de salvar." }); nt++; }
+  if (nt) salvarTarefas();
+  if (S.avisado && S.avisado.checked) { const cl = crmContatosDaPasta(p)[0]; if (cl) { crmNovaAtiv({ tipo: "whatsapp", titulo: "Aviso de andamento ao cliente", contatoId: cl.id, feita: true, feitaEm: hojeIso(), nota: S.aviso ? S.aviso.value.slice(0, 1500) : "" }); salvarAtiv(); } }
+  if (pre.pubId && AD.pubs[pre.pubId]) { AD.estado[pre.pubId] = Object.assign(AD.estado[pre.pubId] || {}, { tratada: true, quando: Date.now() }); advSalvar(); }
+  salvarProcs(); $("dlgNd").close(); atualizarTudo();
+  ndToast("Salvo: prazo “" + desc + "” em " + br(r.fatal) + (nt ? " e " + nt + " tarefa(s)" : "") + " no processo " + p.numero + ".");
+}
+
+// ---------- botões do caso (página do processo)
+function ndBotoesCaso(p) {
+  const w = el("div", "acts"); w.appendChild(el("span", "hint", "Com a IA:"));
+  const rodar = rot => () => { const a = IA_ACOES_PROC.find(x => x.rot === rot); iaProc(p); if (a) iaRodar(a.prompt); };
+  for (const [t, rot] of [["Andamentos em português claro", "Andamentos em português claro"], ["Achar as falhas", "Achar as falhas"], ["O que a outra parte vai dizer", "O que a outra parte vai dizer"], ["Preparar a audiência", "Preparar a audiência"], ["Próximo passo", "Próximos passos e prazos a conferir"]]) w.appendChild(btn(t, rodar(rot)));
+  w.appendChild(btn("Escrever uma peça", () => { iaProc(p); $("iaPergunta").value = ""; $("iaPergunta").placeholder = "Diga qual peça e o foco. Ex.: réplica, rebatendo a preliminar de ilegitimidade"; $("iaPergunta").focus(); iaStatus("Escreva na caixa qual peça você quer e clique em “Minuta de peça (informe os fatos)”."); }));
+  const cl = crmContatosDaPasta(p)[0];
+  w.appendChild(btn("Avisar o cliente", async () => { if (cl) return ndAvisarCliente(cl, [p]); const a = IA_ACOES_PROC.find(x => x.rot === "Mensagem ao cliente"); iaProc(p); if (a) await iaRodar(a.prompt); }));
+  w.appendChild(btn("Colar publicação", () => ndPubAbrir({ procId: p.id }), ""));
+  return w;
+}
+// "Virar tarefa": transforma o trecho selecionado da resposta da IA em tarefa
+$("iaVirar").onclick = () => {
+  const t = $("iaSaida"), sel = t.value.slice(t.selectionStart, t.selectionEnd).trim(), txt = sel || (t.value.split(/\n/).map(s => s.trim()).find(Boolean) || "");
+  if (!txt) { iaStatus("Não há texto: rode a IA e selecione o trecho que vira tarefa.", true); return; }
+  const d = IA.dest || {}; abrirTarefa({ titulo: txt.replace(/^[-*•\d.)\s]+/, "").slice(0, 200), proc: d.proc || "", cli: d.cli || "", resp: d.resp || respPadrao(), nota: sel && sel.length > 200 ? sel.slice(0, 1500) : "Criada a partir do assistente de IA." });
+};
+
+// ---------- barra de comando (colar, contar um caso, pedir ajuda) com ditado por voz
+const ND_PROMPT_ATEND = "Organize este atendimento: 1) resumo do caso em 3 a 5 linhas; 2) área e tipo de ação ou defesa provável; 3) documentos a pedir ao cliente (lista); 4) perguntas que ainda faltam fazer; 5) prescrição, decadência ou urgências a verificar [CONFERIR]; 6) próximos passos do escritório, em ordem. Não invente fatos além do relato.";
+const ND_PROMPT_PROB = "Pense junto comigo neste problema: liste de 2 a 4 caminhos possíveis, com os riscos e os pontos fracos de cada um, o que precisa ser verificado antes de decidir e qual caminho você recomendaria e por quê. Marque [CONFERIR] o que depender de lei, jurisprudência ou documento.";
+const ND_MODOS = { atendimento: "Contar um atendimento", problema: "Resolver um problema" };
+function ndBarraAtualizar() {
+  const b = $("ndBarra"); if (!b) return; const on = appIniciado && iaDisponivel() && !document.body.classList.contains("sem-sessao");
+  b.hidden = !on; document.body.classList.toggle("nd-barra", on); ndHonBadge();
+}
+function ndBarraFoco(modo) {
+  ND.modo = modo || ""; const m = $("ndModo"); m.hidden = !ND.modo; m.textContent = ND.modo ? ND_MODOS[ND.modo] + " ✕" : "";
+  $("ndTxt").placeholder = ND.modo === "atendimento" ? "Conte o atendimento: quem é o cliente, o que aconteceu, datas e o que ele quer (ou use o microfone)" : ND.modo === "problema" ? "Descreva o problema (se for de um processo, inclua o número)" : "Cole uma publicação, conte um caso ou peça ajuda";
+  $("ndTxt").focus();
+}
+function ndBarraAltura() { const t = $("ndTxt"); t.style.height = "auto"; t.style.height = Math.min(160, t.scrollHeight) + "px"; }
+async function ndBarraEnviar() {
+  const t = $("ndTxt").value.trim(); if (!t) { $("ndTxt").focus(); return; } if (ND.ouvindo) ND.ouvindo.stop();
+  const nums = [...new Set((t.match(RE_CNJ) || []).map(chaveDe).filter(dvCnjOk))], p = nums.map(procPorChave).find(Boolean), modo = ND.modo;
+  const ehPub = !modo && t.length > 120 && /intim|disponibiliza|publica[çc][ãa]o|despacho|decis[ãa]o|senten[çc]a|ato ordinat|cita[çc][ãa]o|prazo/i.test(t);
+  $("ndTxt").value = ""; ndBarraAltura(); ndBarraFoco("");
+  if (ehPub) return ndPubAbrir({ texto: t });
+  if (modo === "atendimento") {
+    iaAbrir({ titulo: "novo atendimento", ctx: "RELATO DO ATENDIMENTO (feito pelo advogado):\n" + iaMascara(t), acoes: [{ rot: "Organizar de novo", prompt: ND_PROMPT_ATEND }] });
+    await iaRodar(ND_PROMPT_ATEND); const r = $("iaSaida").value.trim();
+    if (r) { const box = $("iaTarefas"); box.textContent = ""; const ac = el("div", "acts"); ac.append(btn("Cadastrar como lead no CRM", () => { $("dlgIA").close(); crmAbrirContato(null, { status: "lead", obs: ("Atendimento em " + br(hojeIso()) + ":\n" + t + "\n\nOrganizado pela IA:\n" + r).slice(0, 3000) }); }, ""), btn("Copiar relato + organização", () => crmCopiar(t + "\n\n" + r))); box.append(el("h3", "", "E agora?"), ac, el("div", "hint", "Para tarefas, selecione um trecho da resposta e clique em “Virar tarefa”.")); }
+    return;
+  }
+  if (modo === "problema") { iaAbrir({ titulo: "resolver um problema", ctx: (p ? iaCtxProc(p) + "\n\n" : "") + "PROBLEMA DESCRITO PELO ADVOGADO:\n" + iaMascara(t), acoes: [{ rot: "Pensar de novo", prompt: ND_PROMPT_PROB }], dest: p ? { proc: p.numero, cli: p.cliente, resp: p.resp } : null }); return iaRodar(ND_PROMPT_PROB); }
+  if (p) { iaProc(p); return iaRodar(t, true); }
+  iaAbrir({ titulo: "pergunta", ctx: "Escritório: Advocacia Lunelli (Santa Catarina). Hoje é " + br(hojeIso()) + ".", acoes: [] }); return iaRodar(t, true);
+}
+function ndMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $("ndMic");
+  if (!SR) { ndToast("Este navegador não tem ditado por voz. Use o Chrome ou o Edge no computador ou no Android.", true); return; }
+  if (ND.ouvindo) { ND.ouvindo.stop(); return; }
+  const r = new SR(), base = $("ndTxt").value.trim(); r.lang = "pt-BR"; r.continuous = true; r.interimResults = true;
+  r.onresult = e => { let s = ""; for (const x of e.results) s += x[0].transcript; $("ndTxt").value = (base ? base + " " : "") + s.trim(); ndBarraAltura(); };
+  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") ndToast("O navegador bloqueou o microfone. Libere o microfone para este site (cadeado na barra de endereço).", true); };
+  r.onend = () => { ND.ouvindo = null; b.classList.remove("on"); b.title = "Falar (ditado do Chrome)"; };
+  ND.ouvindo = r; b.classList.add("on"); b.title = "Ouvindo… clique para parar"; r.start();
+}
+$("ndEnviar").onclick = ndBarraEnviar; $("ndMic").onclick = ndMic; $("ndModo").onclick = () => ndBarraFoco("");
+$("ndTxt").addEventListener("input", ndBarraAltura);
+$("ndTxt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ndBarraEnviar(); } if (e.key === "Escape") ndBarraFoco(""); });
+if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) $("ndMic").title = "Ditado por voz indisponível neste navegador (use o Chrome)";
+ND_PRONTO = true; if (appIniciado) atualizarTudo();
 </script>
 </body>
 </html>
