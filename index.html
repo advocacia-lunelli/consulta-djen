@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-A92fdG1F5D8iyjWMBQCOJz3YPv+olrvKRqFkwFLL+Hg=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wlWdyt9R+L0U3V2mx7gIp7hXi+x7xIwtbXiWZXX1dkI=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202b47">
@@ -8995,14 +8995,15 @@ function ndInicio(v) {
 
 // ---------- clientes sem notícia
 function ndUltimoAviso(c) { let u = ""; for (const x of CRM_ATIV) if (x.contatoId === c.id && x.feita && ND_AVISO_TIPOS.includes(x.tipo)) { const d = x.feitaEm || x.data || ""; if (d > u) u = d; } return u; }
-// Entra na lista só quem tem relacionamento ativo com o escritório: cliente marcado "Acompanhar", com publicação no DJEN
-// nos últimos 6 meses e com prazo ou audiência futura em algum processo não arquivado.
-const ND_MOV_DIAS = 180;
+// Entra na lista só quem tem relacionamento ativo com o escritório: cliente marcado "Acompanhar" e com publicação no DJEN
+// nos últimos 6 meses em algum processo não arquivado. ND_EXIGE_AGENDA = true passa a exigir também prazo ou audiência futura
+// (desligado enquanto os prazos e audiências ainda estão no Astrea).
+const ND_MOV_DIAS = 180, ND_EXIGE_AGENDA = false;
 function ndAtivo(c) {
   const hoje = hojeIso(), lim = somaDias(hoje, -ND_MOV_DIAS), ps = crmPastasDoContato(c).filter(p => p.status !== "arquivado");
   const mov = ps.some(p => (p.pubs || []).some(x => x.data >= lim));
   const agenda = ps.some(p => (p.prazos || []).some(z => !z.cumprido && z.data >= hoje) || (p.audiencias || []).some(a => audAberta(a) && a.data >= hoje));
-  return { ps, mov, agenda, ok: !!ps.length && mov && agenda };
+  return { ps, mov, agenda, ok: !!ps.length && mov && (agenda || !ND_EXIGE_AGENDA) };
 }
 function ndSemNoticia(resp) {
   const lim = ND.semNoticia(), hoje = hojeIso(), out = [];
@@ -9031,22 +9032,22 @@ function ndPainelSemNoticia(resp) {
   s.onchange = () => { LS.setLocal("nd_semnoticia", +s.value); atualizarTudo(); };
   const hh = el("h2", "", "Clientes sem notícia "); hh.appendChild(el("span", "hint", l.length + " há " + lim + "+ dias")); const ha = el("div", "acts"); ha.append(btn("Escolher quem acompanhar", ndEscolherAcompanhar), s); hd.append(hh, ha); pn.appendChild(hd);
   const nAc = CRM_CONTATOS.filter(c => c.acompanhar).length;
-  if (!l.length) { pn.appendChild(el("div", "hint", !nAc ? "Nenhum cliente marcado para acompanhar. Clique em “Escolher quem acompanhar”: aparecem os clientes com processo movimentado nos últimos 6 meses e com prazo ou audiência marcada." : "Todos os clientes acompanhados com processo ativo foram avisados nos últimos " + lim + " dias.")); return pn; }
+  if (!l.length) { pn.appendChild(el("div", "hint", !nAc ? "Nenhum cliente marcado para acompanhar. Clique em “Escolher quem acompanhar”: aparecem os clientes com publicação no DJEN nos últimos 6 meses." : "Todos os clientes acompanhados com processo ativo foram avisados nos últimos " + lim + " dias.")); return pn; }
   const lista = el("div"); for (const x of l.slice(0, 5)) lista.appendChild(ndLinhaSemNoticia(x)); pn.appendChild(lista);
-  if (l.length > 5) pn.appendChild(btn("Ver todos (" + l.length + ")", () => ndDlg("Clientes sem notícia (" + l.length + ")", c => { c.appendChild(el("div", "hint", "Clientes acompanhados, com processo movimentado e prazo ou audiência marcada, sem aviso (WhatsApp, e-mail, ligação ou reunião registrados no CRM) há " + lim + " dias ou mais.")); for (const x of l) c.appendChild(ndLinhaSemNoticia(x)); })));
-  pn.appendChild(el("div", "hint", "Só clientes marcados para acompanhar, com publicação nos últimos 6 meses e prazo ou audiência marcada. Conta como aviso a última atividade concluída de WhatsApp, e-mail, ligação ou reunião no cadastro do cliente."));
+  if (l.length > 5) pn.appendChild(btn("Ver todos (" + l.length + ")", () => ndDlg("Clientes sem notícia (" + l.length + ")", c => { c.appendChild(el("div", "hint", "Clientes acompanhados e com processo movimentado, sem aviso (WhatsApp, e-mail, ligação ou reunião registrados no CRM) há " + lim + " dias ou mais.")); for (const x of l) c.appendChild(ndLinhaSemNoticia(x)); })));
+  pn.appendChild(el("div", "hint", "Só clientes marcados para acompanhar e com publicação nos últimos 6 meses. Conta como aviso a última atividade concluída de WhatsApp, e-mail, ligação ou reunião no cadastro do cliente."));
   return pn;
 }
 function ndAcompanhar(c, on) { c.acompanhar = !!on; salvarContatos(); }
 function ndEscolherAcompanhar() {
   ndDlg("Escolher quem acompanhar", box => {
-    box.appendChild(el("div", "hint", "Marque os clientes que têm relacionamento ativo com o escritório. Aparecem aqui os clientes com processo movimentado nos últimos 6 meses e com prazo ou audiência marcada, e os que já estão marcados. A marcação também fica na ficha do cliente (Clientes)."));
+    box.appendChild(el("div", "hint", "Marque os clientes que têm relacionamento ativo com o escritório. Aparecem aqui os clientes com publicação no DJEN nos últimos 6 meses, e os que já estão marcados. A marcação também fica na ficha do cliente (Clientes)."));
     const q = el("input"); q.type = "search"; q.placeholder = "Buscar cliente"; const lista = el("div"), cont = el("div", "hint");
     const cands = CRM_CONTATOS.filter(c => c.status === "cliente").map(c => ({ c, at: ndAtivo(c) })).filter(x => x.at.ok || x.c.acompanhar).sort((a, b) => (b.c.acompanhar ? 1 : 0) - (a.c.acompanhar ? 1 : 0) || a.c.nome.localeCompare(b.c.nome, "pt"));
-    const conta = () => { cont.textContent = cands.filter(x => x.c.acompanhar).length + " marcado(s) de " + cands.length + " cliente(s) com movimento e agenda."; };
+    const conta = () => { cont.textContent = cands.filter(x => x.c.acompanhar).length + " marcado(s) de " + cands.length + " cliente(s) com movimento recente."; };
     const desenhar = () => {
       lista.textContent = ""; const n = norm(q.value), l = cands.filter(x => !n || norm(x.c.nome).includes(n)); conta();
-      if (!l.length) lista.appendChild(el("div", "hint", cands.length ? "Nenhum cliente com esse nome." : "Nenhum cliente com processo movimentado nos últimos 6 meses e prazo ou audiência marcada."));
+      if (!l.length) lista.appendChild(el("div", "hint", cands.length ? "Nenhum cliente com esse nome." : "Nenhum cliente com publicação no DJEN nos últimos 6 meses."));
       for (const x of l) {
         const li = el("label", "ndlinha"), cb = el("input"), tx = el("div", "ndtx"); cb.type = "checkbox"; cb.checked = !!x.c.acompanhar; cb.onchange = () => { ndAcompanhar(x.c, cb.checked); conta(); };
         tx.append(el("b", "", x.c.nome), el("span", "", x.at.ps.length + " processo(s) ativo(s)" + (x.at.ok ? "" : " · " + (!x.at.mov ? "sem publicação há 6 meses" : "sem prazo ou audiência marcada") + " (não aparece na lista por enquanto)")));
