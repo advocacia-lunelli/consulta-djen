@@ -945,6 +945,7 @@ dialog>form,dialog>.dlgbody{padding:22px 26px}
           <div class="userbox" id="userBox" hidden><div class="un" id="userNome"></div><div class="up" id="userPapel"></div><button type="button" id="btnSair">Sair</button></div>
           <button type="button" id="bkExp">Baixar backup dos dados</button>
           <button type="button" id="bkImp">Restaurar backup…</button>
+          <button type="button" id="bkLix">Recuperar itens excluídos…</button>
           <input type="file" id="bkFile" accept="application/json,.json" hidden>
           <span class="foottxt" id="footTexto">Os dados (nomes salvos, tarefas, marcações) ficam só neste navegador.</span>
         </div>
@@ -1358,7 +1359,8 @@ dialog>form,dialog>.dlgbody{padding:22px 26px}
         <label>Contar em <select id="pzTipo"><option value="uteis">Dias úteis (CPC/CLT)</option><option value="corridos">Dias corridos</option></select></label>
       </div>
       <div class="acts"><label class="chk"><input type="checkbox" id="pzDobro"> Prazo em dobro (Fazenda, MP, Defensoria, litisconsortes com procuradores diferentes em autos físicos)</label>
-        <label class="chk"><input type="checkbox" id="pzSemRec"> Não para no recesso (réu preso, urgência e outras exceções)</label></div>
+        <label class="chk"><input type="checkbox" id="pzSemRec"> Não para no recesso (réu preso, urgência e outras exceções)</label>
+        <label class="chk"><input type="checkbox" id="pzFed"> Justiça Federal (feriados da Lei 5.010/66: quarta e quinta-feira santas, 11/08, 01/11 e 08/12)</label></div>
       <div class="acts"><button class="btn sec sm" type="button" id="pzCalc">Calcular vencimento</button><span class="hint" id="pzEst"></span></div>
       <div id="pzRes"></div><div id="pzCal"></div>
     </fieldset>
@@ -3866,6 +3868,9 @@ function advSalvar() {
 function slim(it, quem) {
   return { id: it.id, data: it.data, tribunal: it.tribunal, tipo: it.tipo, docTipo: it.docTipo, processo: it.processo, chave: it.chave, classe: it.classe, orgao: it.orgao, link: it.link, texto: it.texto.slice(0, 900), dest: it.dest.slice(0, 10), quem, visto: Date.now() };
 }
+const ADV_MAX_DIAS = 120;
+const advDiasDesdeUltima = () => AD.meta.ultima ? Math.min(ADV_MAX_DIAS, Math.max(4, Math.ceil((Date.now() - AD.meta.ultima) / 864e5) + 3)) : 30;
+function advAvisoLacuna() { if (AD.meta.ultima && (Date.now() - AD.meta.ultima) / 864e5 + 3 > ADV_MAX_DIAS) aviso("advMsg", "O sistema ficou mais de " + (ADV_MAX_DIAS - 3) + " dias sem consultar o DJEN neste aparelho. Foram buscados os últimos " + ADV_MAX_DIAS + " dias; para o período anterior, carregue o histórico manualmente.", true); }
 const prazoNoTexto = t => { const m = /prazo\s+(?:legal\s+)?(?:de\s+)?(\d{1,3})\s*(?:\([^)]*\)\s*)?(dias|horas|dia|hora)/i.exec(t || ""); return m ? m[1] + " " + m[2].toLowerCase() : ""; };
 
 async function advCarregar(dias, silencioso) {
@@ -3874,9 +3879,16 @@ async function advCarregar(dias, silencioso) {
   $("advAtualizar").disabled = true; $("advHist").disabled = true; aviso("advMsg", "");
   let novos = 0, novosMeus = 0;
   try {
+    // períodos longos (recesso, férias) são consultados em trechos de 30 dias, para não perder nada no limite de 600 por consulta
+    const janelas = []; for (let f2 = fim; f2 > ini; ) { const i2 = somaDias(f2, -30) < ini ? ini : somaDias(f2, -30); janelas.push([i2, f2]); f2 = i2; }
+    if (!janelas.length) janelas.push([ini, fim]);
     for (const a of ADVS) {
-      const { todos, cortado } = await buscarTudo({ numeroOab: a.oab, ufOab: a.uf, dataDisponibilizacaoInicio: ini, dataDisponibilizacaoFim: fim }, AD.ctl, a.curto + " (" + a.rot + ")", st, 6);
-      if (cortado) aviso("advMsg", "Para " + a.curto + " há mais de 600 publicações no período; foram carregadas as 600 mais recentes. Reduza o período para ver o restante.");
+      let todos = [];
+      for (const [jIni, jFim] of janelas) {
+        const r = await buscarTudo({ numeroOab: a.oab, ufOab: a.uf, dataDisponibilizacaoInicio: jIni, dataDisponibilizacaoFim: jFim }, AD.ctl, a.curto + " (" + a.rot + ")" + (janelas.length > 1 ? " · " + br(jIni) + " a " + br(jFim) : ""), st, 6);
+        todos = todos.concat(r.todos);
+        if (r.cortado) aviso("advMsg", "Para " + a.curto + " há mais de 600 publicações entre " + br(jIni) + " e " + br(jFim) + "; foram carregadas as 600 mais recentes desse trecho. Carregue o histórico com um período menor para ver o restante.");
+      }
       for (const i of todos) {
         const it = montarItem(i, "", "", ""), quem = new Set([a.id]);
         for (const x of ADVS) if (it.oabs.some(o => o.num === x.oab && o.uf === x.uf)) quem.add(x.id);
@@ -3989,12 +4001,14 @@ function advIniciar() {
   const auto = LS.get("adv.auto", true); $("advAuto").checked = auto;
   $("advAuto").onchange = () => { LS.set("adv.auto", $("advAuto").checked); agendar(); };
   if ("Notification" in window && Notification.permission === "default") { $("advNotif").hidden = false; $("advNotif").onclick = async () => { try { await Notification.requestPermission(); } catch (e) {} $("advNotif").hidden = Notification.permission !== "default"; }; }
-  function agendar() { clearInterval(AD.timer); if ($("advAuto").checked) AD.timer = setInterval(() => { if (!document.hidden) advCarregar(4, true); }, 10 * 60 * 1000); }
+  function agendar() { clearInterval(AD.timer); if ($("advAuto").checked) AD.timer = setInterval(() => { if (!document.hidden) advCarregar(advDiasDesdeUltima(), true); }, 10 * 60 * 1000); }
   agendar();
   advDesenhar();
   // carga inicial / atualização ao abrir o site
   if (!AD.meta.ultima) setTimeout(() => advCarregar(30, true), 800);
-  else if (Date.now() - AD.meta.ultima > 10 * 60 * 1000) setTimeout(() => advCarregar(Math.min(30, Math.max(5, Math.ceil((Date.now() - AD.meta.ultima) / 864e5) + 3)), true), 800);
+  else if (Date.now() - AD.meta.ultima > 10 * 60 * 1000) setTimeout(() => { advAvisoLacuna(); advCarregar(Math.max(5, advDiasDesdeUltima()), true); }, 800);
+  // ao voltar para a aba depois de muito tempo (computador dormindo), recupera todo o período desde a última consulta
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && AD.meta.ultima && Date.now() - AD.meta.ultima > 60 * 60 * 1000) setTimeout(() => { advAvisoLacuna(); advCarregar(advDiasDesdeUltima(), true); }, 1500); });
 }
 
 // marca a publicação como tratada só se o diálogo (prazo/audiência) foi realmente salvo: compara a contagem antes e depois de fechar
@@ -4048,27 +4062,32 @@ function tribunalDe(c) {
 // ---------- calendário: estimativa de prazo (dias úteis, feriados nacionais e recesso 20/12–20/01). SEMPRE conferir no tribunal.
 function pascoa(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mes = Math.floor((h + l - 7 * m + 114) / 31), dia = (h + l - 7 * m + 114) % 31 + 1; return new Date(y, mes - 1, dia, 12); }
 const feriadosCache = {};
-function feriados(y) {
-  if (feriadosCache[y]) return feriadosCache[y];
+function feriados(y, fed) {
+  const ck = y + (fed ? "f" : ""); if (feriadosCache[ck]) return feriadosCache[ck];
   const s = new Set(["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"].map(x => y + "-" + x));
   const p = pascoa(y); const sx = new Date(p); sx.setDate(p.getDate() - 2); s.add(iso(sx));
   const cn = new Date(p); cn.setDate(p.getDate() - 47); s.add(iso(cn)); // Carnaval (segunda e terça): suspensão comum nos tribunais
   const cn2 = new Date(p); cn2.setDate(p.getDate() - 48); s.add(iso(cn2));
   const cc = new Date(p); cc.setDate(p.getDate() + 60); s.add(iso(cc)); // Corpus Christi
-  return feriadosCache[y] = s;
+  if (fed) { // Justiça Federal (Lei 5.010/66, art. 62): quarta e quinta-feira santas, 11/08, 01/11 e 08/12
+    for (const k of [4, 3]) { const q = new Date(p); q.setDate(p.getDate() - k); s.add(iso(q)); }
+    for (const x of ["08-11", "11-01", "12-08"]) s.add(y + "-" + x);
+  }
+  return feriadosCache[ck] = s;
 }
 const noRecesso = d => { const m = d.getMonth() + 1, dia = d.getDate(); return (m === 12 && dia >= 20) || (m === 1 && dia <= 20); };
-function diaUtil(d, semRecesso) {
+function diaUtil(d, semRecesso, fed) {
   const wd = d.getDay(); if (wd === 0 || wd === 6) return false;
   if (!semRecesso && noRecesso(d)) return false;
-  return !feriados(d.getFullYear()).has(iso(d));
+  return !feriados(d.getFullYear(), fed).has(iso(d));
 }
-function proximoUtil(d, semRecesso) { const x = new Date(d); do { x.setDate(x.getDate() + 1); } while (!diaUtil(x, semRecesso)); return x; }
-function estimarFatal(dispIso, dias, corridos) {
-  let pub = proximoUtil(new Date(dispIso + "T12:00:00")); // publicação = 1º dia útil após a disponibilização (CPC, art. 224, §2º)
+function proximoUtil(d, semRecesso, fed) { const x = new Date(d); do { x.setDate(x.getDate() + 1); } while (!diaUtil(x, semRecesso, fed)); return x; }
+const procFederal = p => !!p && (String(p.chave || "")[13] === "4" || /^TRF/i.test(p.tribunal || ""));
+function estimarFatal(dispIso, dias, corridos, fed) {
+  let pub = proximoUtil(new Date(dispIso + "T12:00:00"), false, fed); // publicação = 1º dia útil após a disponibilização (CPC, art. 224, §2º)
   let x = new Date(pub);
-  if (corridos) { x.setDate(x.getDate() + dias); while (!diaUtil(x)) x.setDate(x.getDate() + 1); }
-  else for (let n = 0; n < dias; n++) x = proximoUtil(x);
+  if (corridos) { x.setDate(x.getDate() + dias); while (!diaUtil(x, false, fed)) x.setDate(x.getDate() + 1); }
+  else for (let n = 0; n < dias; n++) x = proximoUtil(x, false, fed);
   return { publicacao: iso(pub), fatal: iso(x) };
 }
 
@@ -4328,7 +4347,7 @@ function pPrazos(p, c, sg) {
   if (!lista.length) c.appendChild(el("div", "hint", "Nenhum prazo cadastrado."));
   const ul = el("ul", "mini"); for (const z of lista) ul.appendChild(linhaEvt(br(z.data), " " + z.desc + " · " + (z.resp || p.resp) + (z.cumprido ? " · cumprido" : z.data < hojeIso() ? " · ATRASADO" : "") + (z.obs ? " — " + z.obs : ""), [btn(z.cumprido ? "Reabrir" : "Cumprido", () => { z.cumprido = !z.cumprido; salvarProcs(); pDetalhe(p); atualizarBadges(); }), btn("Criar tarefa", () => abrirTarefa({ titulo: z.desc + " · " + p.numero, proc: p.numero, cli: p.cliente, resp: z.resp || p.resp, prazo: z.data })), btn("Editar", () => abrirPrazo(p, z, z.id)), btn("Excluir", () => { if (confirm("Excluir este prazo?")) { p.prazos = p.prazos.filter(x => x.id !== z.id); salvarProcs(); pDetalhe(p); atualizarBadges(); } }, "danger")], z.cumprido ? "feito" : ""));
   c.appendChild(ul);
-  c.appendChild(el("div", "hint", "As datas estimadas pela calculadora consideram dias úteis, feriados nacionais, Carnaval, Corpus Christi e o recesso de 20/12 a 20/01. Feriados locais e suspensões do tribunal não entram: confira sempre no processo."));
+  c.appendChild(el("div", "hint", "As datas estimadas pela calculadora consideram dias úteis, feriados nacionais, Carnaval, Corpus Christi, o recesso de 20/12 a 20/01 e, nos processos federais, os feriados da Lei 5.010/66 (quarta e quinta-feira santas, 11/08, 01/11 e 08/12). Feriados municipais e suspensões do tribunal não entram: confira sempre no processo."));
 }
 function pTarefas(p, c, tarefas) {
   const top = el("div", "acts"); top.appendChild(btn("Nova tarefa deste processo", () => abrirTarefa({ titulo: "", proc: p.numero, cli: p.cliente, resp: p.resp }), "")); top.appendChild(btn("Aplicar modelo de tarefas", () => modeloAbrir({ proc: p.numero, cli: p.cliente, resp: p.resp }))); c.appendChild(top);
@@ -4358,7 +4377,7 @@ $("pzData").addEventListener("change", pzInterno);
 $("pzCalc").onclick = () => {
   const d = $("pzDisp").value, n = +$("pzDias").value; if (!d || !n) { $("pzEst").textContent = "Informe a data e o número de dias."; return; }
   const r = ndRecalc("pz"); if (!r) return; $("pzData").value = r.fatal; pzInterno();
-  $("pzEst").textContent = "Estimativa: " + (r.marco !== r.publicacao ? "publicação em " + br(r.publicacao) + ", " : "") + "vencimento em " + br(r.fatal) + ". Confira no calendário do tribunal (feriados locais, suspensões).";
+  $("pzEst").textContent = "Estimativa: " + (r.marco !== r.publicacao ? "publicação em " + br(r.publicacao) + ", " : "") + "vencimento em " + br(r.fatal) + "." + (r.o.fed ? " Inclui os feriados da Justiça Federal (Lei 5.010/66, art. 62)." : "") + " Confira no calendário do tribunal (feriados locais, suspensões).";
 };
 $("pzCancel").onclick = () => $("dlgPrazo").close();
 $("fPrazo").addEventListener("submit", e => {
@@ -6902,7 +6921,7 @@ function aplicarPapel() {
     $("userNome").textContent = NV.perfil.nome || NV.perfil.email || ""; const a = meuAdv();
     $("userPapel").textContent = PAPEL_ROT[NV.papel] + (a ? " · " + a.rot : "");
     $("footTexto").textContent = "Dados do escritório compartilhados na nuvem.";
-    $("bkImp").hidden = true;
+    $("bkImp").hidden = NV.papel !== "admin"; $("bkImp").textContent = "Restaurar backup (só repõe o que falta)…";
   }
   $("pResp").value = respPadrao();
   if (meuAdv() && $("advFiltro").querySelector('option[value="' + NV.advId + '"]')) $("advFiltro").value = NV.advId;
@@ -6989,6 +7008,13 @@ function nuvemPush(k, v) {
 function pushColecao(col, arr) {
   const atual = {}; for (const o of arr) if (o && o.id) atual[o.id] = JSON.parse(JSON.stringify(o));
   const antigo = NV.mapas[col] || {}, ops = [], ref = id => colRef(col).doc(id), meta = () => ({ _por: NV.perfil.nome || NV.perfil.email || "", _em: Date.now() });
+  // trava: apagar de uma vez 10 ou mais registros (e mais de 10% da coleção) pede confirmação; sem ela, nada é apagado
+  const apagar = Object.keys(antigo).filter(id => !(id in atual)), total = Object.keys(antigo).length;
+  if (apagar.length >= 10 && apagar.length > total * 0.1 && !confirm("Atenção: " + apagar.length + " de " + total + " registros de " + (ROT_COL[col] || col) + " seriam apagados da nuvem, para todos do escritório.\n\nConfirmar a exclusão?")) {
+    const arr = ARR[col]();
+    for (const id of apagar) { atual[id] = antigo[id]; if (!arr.some(x => x.id === id)) arr.push(Object.assign(JSON.parse(JSON.stringify(antigo[id])), { id })); }
+    LS.setLocal(col, arr); nuvemAviso("Exclusão em massa cancelada: nada foi apagado da nuvem.", true); setTimeout(redesenharRemoto, 0);
+  } else if (apagar.length) lixeiraGuardar(col, apagar.map(id => Object.assign({}, antigo[id], { id })));
   for (const id in atual) {
     const n = atual[id], v = antigo[id];
     if (!v) { ops.push(b => b.set(ref(id), Object.assign({}, n, meta()))); continue; }
@@ -6998,6 +7024,30 @@ function pushColecao(col, arr) {
   for (const id in antigo) if (!(id in atual)) ops.push(b => b.delete(ref(id)));
   NV.mapas[col] = atual;
   for (let i = 0; i < ops.length; i += 400) { const b = NV.db.batch(); ops.slice(i, i + 400).forEach(f => f(b)); b.commit().catch(erroEscrita); }
+}
+// lixeira: cópia, neste navegador, do que foi apagado da nuvem a partir dele (para "Recuperar itens excluídos")
+const ROT_COL = { procs: "processos", tarefas: "tarefas", crm_contatos: "clientes/contatos", crm_negocios: "negócios", crm_atividades: "atividades", crm_config: "ajustes do CRM" };
+function lixeiraGuardar(col, docs) {
+  try {
+    const l = LS.get("lixeira", []), em = Date.now(), por = (NV.perfil && (NV.perfil.nome || NV.perfil.email)) || "";
+    for (const d of docs) if (d) l.unshift({ col, em, por, dados: JSON.parse(JSON.stringify(d)) });
+    while (l.length > 400) l.pop();
+    while (l.length > 1 && JSON.stringify(l).length > 1500000) l.splice(Math.ceil(l.length / 2));
+    LS.setLocal("lixeira", l);
+  } catch (e) {}
+}
+// junta um backup (ou a lixeira) aos dados atuais: só acrescenta o que não existe; nunca altera nem apaga o que já está lá
+function restaurarMesclando(j) {
+  const pega = k => { if (j.dados) { try { return JSON.parse(j.dados["djen." + k]); } catch (e) { return null; } } return j[k]; };
+  let n = 0;
+  const junta = (arr, lista) => { for (const x of Array.isArray(lista) ? lista : []) if (x && x.id && !arr.some(y => y.id === x.id || (x.chave && y.chave === x.chave))) { arr.push(x); n++; } };
+  junta(PROCS, pega("procs")); junta(TAREFAS, pega("tarefas")); junta(CRM_CONTATOS, pega("crm_contatos")); junta(CRM_ATIV, pega("crm_atividades")); junta(CRM_CFGS, pega("crm_config"));
+  if (!souSecretaria()) junta(CRM_NEGOCIOS, pega("crm_negocios"));
+  const nomes = lerLista().slice(); for (const x of pega("nomes") || []) if (x && x.nome && !nomes.some(y => norm(y.nome) === norm(x.nome))) { nomes.push(x); n++; }
+  const vals = pega("valores") || {}, va = LS.get("valores", {}), vn = Object.keys(vals).filter(k => !(k in va)).length; n += vn;
+  salvarProcs(); salvarTarefas(); salvarContatos(); salvarAtiv(); LS.set("crm_config", CRM_CFGS); if (!souSecretaria()) salvarNegocios(); gravarLista(nomes);
+  if (vn) LS.set("valores", Object.assign({}, vals, va));
+  return n;
 }
 let rdT = 0, rdTent = 0;
 function redesenharRemoto() { clearTimeout(rdT); rdTent = 0; rdT = setTimeout(tentarRedesenhar, 250); }
@@ -7086,23 +7136,44 @@ async function ajStatus() {
   catch (e) { AJ.st = null; AJ.erro = e && e.semProxy ? "Ative o proxy gratuito em Configurações › Integrações › Andamentos (a mesma ativação serve aqui)." : "Não foi possível falar com o proxy: " + (e.message || "erro"); }
   ajDesenhar();
 }
-async function ajVerificar(enviar) {
+// "2026-12-17T09:30 (com erros)" -> milissegundos (hora local)
+const ajDataMs = s => { const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(s || ""); return m ? new Date(m[1] + "T" + m[2] + ":00").getTime() : 0; };
+const ajNormJs = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toUpperCase(); // igual ao ajNorm do proxy
+const AJ_MAX_DIAS = 60;
+// janela de busca: desde a última verificação (de qualquer pessoa do escritório) + 2 dias de folga; mínimo 3, máximo 60
+function ajDiasJanela(ultima) {
+  const ms = ajDataMs(ultima); if (!ms) return 7;
+  const lac = Math.ceil((Date.now() - ms) / 864e5) + 2 + (/erro/i.test(ultima || "") ? 7 : 0);
+  return Math.min(AJ_MAX_DIAS, Math.max(3, lac));
+}
+async function ajVerificar(enviar, auto) {
   if (AJ.busy) return; AJ.busy = true; AJ.msg = ""; AJ.erro = ""; AJ.res = null; ajDesenhar();
   const ctl = { signal: undefined, parar: false }; AJ.ctl = ctl;
   try {
-    await ajSincronizar();
-    const cfg = await juProxy({ f: "aj_cfg_get" }, ctl), lotes = [], erros = [], fim = hojeIso();
+    if (!auto) await ajSincronizar(); // no automático não reenvia a lista (o CRM pode ainda estar carregando); usa a lista já salva no proxy
+    const cfg = await juProxy({ f: "aj_cfg_get" }, ctl), lotes = [], erros = [], fim = hojeIso(), dJan = ajDiasJanela(cfg.ultima);
     if (!cfg.clientes.length) throw new Error("nenhum cliente com nome completo (mínimo 5 letras) na lista");
+    if (ajDataMs(cfg.ultima) && (Date.now() - ajDataMs(cfg.ultima)) / 864e5 + 2 > AJ_MAX_DIAS) erros.push("A última verificação foi há mais de " + (AJ_MAX_DIAS - 2) + " dias; foram consultados só os últimos " + AJ_MAX_DIAS + " dias.");
     let k = 0;
     for (const c of cfg.clientes) {
       k++; AJ.msg = "Consultando o DJEN: " + c.nome + " (" + k + " de " + cfg.clientes.length + ")…"; ajDesenhar();
       try {
-        const j = await buscarPagina({ nomeParte: c.nome, dataDisponibilizacaoInicio: somaDias(fim, c.primeira ? -7 : -3), dataDisponibilizacaoFim: fim, itensPorPagina: 100, pagina: 1 }, ctl, s => { AJ.msg = "Limite de consultas do CNJ atingido. Retomando em " + s + " s…"; ajDesenhar(); });
-        lotes.push({ clienteId: c.id, items: (j.items || []).map(i => ({ id: i.id, data_disponibilizacao: i.data_disponibilizacao, siglaTribunal: i.siglaTribunal, tipoComunicacao: i.tipoComunicacao, nomeOrgao: i.nomeOrgao, numeroprocessocommascara: i.numeroprocessocommascara, numero_processo: i.numero_processo, nomeClasse: i.nomeClasse, link: i.link, texto: String(i.texto || "").slice(0, 600), destinatarios: (i.destinatarios || []).map(d => ({ nome: d.nome, polo: d.polo })) })) });
+        const alvo = ajNormJs(c.nome);
+        const { todos, cortado } = await buscarTudo({ nomeParte: c.nome, dataDisponibilizacaoInicio: somaDias(fim, c.primeira ? -7 : -dJan), dataDisponibilizacaoFim: fim }, ctl, c.nome, t => { AJ.msg = t.replace("Consultando ", "Consultando o DJEN: ") + " (" + k + " de " + cfg.clientes.length + ")"; ajDesenhar(); }, c.primeira ? 1 : 5);
+        if (cortado) erros.push(c.nome + ": muitas publicações no período; foram lidas as 500 mais recentes");
+        const meus = todos.filter(i => (i.destinatarios || []).some(d => ajNormJs(d.nome).indexOf(alvo) >= 0));
+        for (let p0 = 0; p0 < Math.max(1, meus.length); p0 += 100) lotes.push({ clienteId: c.id, items: meus.slice(p0, p0 + 100).map(i => ({ id: i.id, data_disponibilizacao: i.data_disponibilizacao, siglaTribunal: i.siglaTribunal, tipoComunicacao: i.tipoComunicacao, nomeOrgao: i.nomeOrgao, numeroprocessocommascara: i.numeroprocessocommascara, numero_processo: i.numero_processo, nomeClasse: i.nomeClasse, link: i.link, texto: String(i.texto || "").slice(0, 600), destinatarios: (i.destinatarios || []).map(d => ({ nome: d.nome, polo: d.polo })) })) });
       } catch (e) { erros.push(c.nome + ": " + (e && e.http ? "DJEN respondeu " + e.http : "falha de rede")); }
     }
     AJ.msg = "Gerando o relatório…"; ajDesenhar();
-    AJ.res = await juProxy({ f: "aj_processar", lotes, erros, enviar: !!enviar }, ctl);
+    // o proxy aceita até 60 lotes por chamada: listas grandes vão em mais de uma chamada
+    let res = null;
+    for (let b0 = 0; b0 < lotes.length || (b0 === 0 && !lotes.length); b0 += 60) {
+      const r = await juProxy({ f: "aj_processar", lotes: lotes.slice(b0, b0 + 60), erros: b0 ? [] : erros, enviar: !!enviar }, ctl);
+      if (!res) res = r; else if (r && !r.erro) { res.novos = (res.novos || 0) + (r.novos || 0); res.itens = (res.itens || []).concat(r.itens || []); res.pdf = r.pdf || res.pdf; res.enviado = res.enviado || r.enviado; res.ultima = r.ultima || res.ultima; }
+      if (!lotes.length) break;
+    }
+    AJ.res = res;
     AJ.msg = "";
     await ajStatus();
   } catch (e) { AJ.erro = e && e.semProxy ? "Ative o proxy gratuito em Configurações › Integrações › Andamentos." : "Não foi possível verificar: " + ((e && e.message) || "erro"); AJ.msg = ""; }
@@ -7159,7 +7230,8 @@ function ajDesenhar() {
   b1.disabled = b2.disabled = AJ.busy || !cls.length; b1.id = "ajGo"; av.append(b1, b2); pv.appendChild(av);
   if (AJ.msg) pv.appendChild(el("div", "msg", AJ.msg)); if (AJ.erro) pv.appendChild(el("div", "msg err", AJ.erro));
   if (AJ.st) pv.appendChild(el("p", "hint", "Última verificação: " + (AJ.st.ultima ? br(AJ.st.ultima.slice(0, 10)) + " " + AJ.st.ultima.slice(11, 16) : "nunca") + " · " + AJ.st.clientes + " cliente(s) no proxy."));
-  pv.appendChild(el("p", "hint", "O DJEN não aceita consultas dos servidores do Google; a verificação roda aqui no navegador, com o app aberto. A primeira verificação de cada cliente olha os últimos 7 dias; as seguintes, os últimos 3 (sem repetir o que já foi avisado)."));
+  if (AJ.st && AJ.st.ultima && (Date.now() - ajDataMs(AJ.st.ultima)) / 864e5 > 2) pv.appendChild(el("div", "msg warn", "A última verificação foi há " + Math.floor((Date.now() - ajDataMs(AJ.st.ultima)) / 864e5) + " dias. A próxima consulta cobre todo o período desde então (até " + AJ_MAX_DIAS + " dias)."));
+  pv.appendChild(el("p", "hint", "O DJEN não aceita consultas dos servidores do Google; a verificação roda no navegador, com o app aberto. Com o app aberto por um advogado, ela roda sozinha a cada 6 horas e envia o PDF só quando há novidade. Cada verificação cobre todo o período desde a anterior (sem repetir o que já foi avisado); a primeira de cada cliente olha os últimos 7 dias."));
   box.appendChild(pv);
 
   if (AJ.res) {
@@ -7176,6 +7248,16 @@ function ajDesenhar() {
   if (AJ.st && (AJ.st.itens || []).length) { const ph = el("div", "panel"); ph.appendChild(el("h2", "", "Histórico recente")); for (const x of AJ.st.itens.slice(0, 30)) ph.appendChild(ajCartao(x)); box.appendChild(ph); }
   if (foco) { const f = $(foco); if (f && f.focus) f.focus(); }
 }
+// verificação automática: com o app aberto por advogado/administrador, roda se a última tiver mais de 6 horas
+async function ajAuto() {
+  if (AJ.busy || document.hidden || (typeof souSecretaria === "function" && souSecretaria())) return;
+  let cfg; try { cfg = await juProxy({ f: "aj_cfg_get" }, { signal: undefined }); } catch (e) { return; }
+  if (!cfg || !(cfg.clientes || []).length) return;
+  const ult = ajDataMs(cfg.ultima); if (ult && Date.now() - ult < 6 * 36e5) return;
+  await ajVerificar(true, true);
+}
+let ajAutoIniciado = false;
+function ajIniciarAuto() { if (ajAutoIniciado) return; ajAutoIniciado = true; setTimeout(ajAuto, 45000 + Math.random() * 30000); setInterval(ajAuto, 60 * 60000); }
 let ajIniciado = false;
 function ajAbrir() { ajDesenhar(); if (typeof tjAbrir === "function") tjAbrir(); if (!ajIniciado) { ajIniciado = true; ajStatus(); } }
 
@@ -8684,10 +8766,24 @@ $("bkExp").onclick = () => {
   salvar(new Blob([JSON.stringify({ app: "radar-djen-lunelli", versao: 1, geradoEm: new Date().toISOString(), dados })], { type: "application/json" }), "backup-app-organizacao-" + hojeIso() + ".json");
 };
 $("bkImp").onclick = () => $("bkFile").click();
+$("bkLix").onclick = () => {
+  const lim = Date.now() - 30 * 864e5, rec = LS.get("lixeira", []).filter(x => x && x.em >= lim && x.dados);
+  if (!rec.length) { alert("Não há itens excluídos a partir deste aparelho nos últimos 30 dias."); return; }
+  const cont = {}; for (const x of rec) cont[x.col] = (cont[x.col] || 0) + 1;
+  if (!confirm("Itens excluídos a partir deste aparelho nos últimos 30 dias: " + Object.entries(cont).map(([k, v]) => v + " em " + (ROT_COL[k] || k)).join(", ") + ".\n\nRecuperar os que não existem mais? Nada do que existe hoje é alterado.")) return;
+  const por = {}; for (const x of rec) (por[x.col] = por[x.col] || []).push(x.dados);
+  const n = restaurarMesclando(por); alert(n ? n + " item(ns) recuperado(s)." : "Nada a recuperar: esses itens já existem."); atualizarTudo();
+};
 $("bkFile").onchange = async () => {
   const f = $("bkFile").files[0]; if (!f) return;
   try {
-    const j = JSON.parse(await f.text()); if (j.app !== "radar-djen-lunelli" || !j.dados) throw new Error("formato");
+    const j = JSON.parse(await f.text());
+    if (NV.papel !== "local") { // modo nuvem: repõe o que falta, sem apagar nem sobrescrever nada
+      if (!((j.app === "radar-djen-lunelli" && j.dados) || j.app === "app-organizacao-lunelli")) throw new Error("formato");
+      if (!confirm("Restaurar o backup de " + new Date(j.geradoEm).toLocaleString("pt-BR") + "? Só são repostos os registros que não existem mais; nada do que está hoje na nuvem é alterado ou apagado.")) { $("bkFile").value = ""; return; }
+      const n = restaurarMesclando(j); alert(n ? n + " registro(s) reposto(s) a partir do backup." : "Nada a repor: tudo o que está no backup já existe."); atualizarTudo(); $("bkFile").value = ""; return;
+    }
+    if (j.app !== "radar-djen-lunelli" || !j.dados) throw new Error("formato");
     if (!confirm("Restaurar o backup de " + new Date(j.geradoEm).toLocaleString("pt-BR") + "? Isso substitui os nomes salvos, tarefas e marcações deste navegador.")) return;
     for (const k in j.dados) if (k.startsWith("djen.")) localStorage.setItem(k, j.dados[k]);
     location.reload();
@@ -8699,7 +8795,7 @@ $("bkFile").onchange = async () => {
 let appIniciado = false;
 function iniciarApp() {
   if (appIniciado) return; appIniciado = true;
-  iniciarConsulta(); desenharInicioClientes(); orgIniciar(); procIniciar(); audIniciar(); crmIniciar(); telasIniciar(); advIniciar(); driveIniciar(); alIniciar(); djIniciar(); irPara();
+  iniciarConsulta(); desenharInicioClientes(); orgIniciar(); procIniciar(); audIniciar(); crmIniciar(); telasIniciar(); advIniciar(); driveIniciar(); alIniciar(); djIniciar(); ajIniciarAuto(); irPara();
 }
 if (!NV.ativo) { aplicarPapel(); iniciarApp(); }
 
@@ -8859,24 +8955,25 @@ function ndDlg(titulo, montar) {
 // ---------- calculadora de prazo, dia a dia
 function ndContar(marcoIso, dias, o) { // o: { marco: "disp" | "intim", corridos, dobro, semRecesso }
   o = o || {}; const n = (Math.max(0, parseInt(dias, 10) || 0)) * (o.dobro ? 2 : 1); if (!/^\d{4}-\d{2}-\d{2}$/.test(marcoIso || "") || !n) return null;
-  const sr = !!o.semRecesso, base = new Date(marcoIso + "T12:00:00");
+  const sr = !!o.semRecesso, fed = !!o.fed, base = new Date(marcoIso + "T12:00:00");
   // Diário: a publicação é o 1º dia útil depois da disponibilização (CPC, art. 224, § 2º) e a contagem começa no dia útil seguinte (§ 3º).
   // Intimação pelo sistema: a contagem começa no dia útil seguinte ao da ciência.
-  const pub = o.marco === "intim" ? new Date(base) : proximoUtil(base, sr), contados = []; let x = new Date(pub);
-  if (o.corridos) { for (let i = 0; i < n; i++) { x.setDate(x.getDate() + 1); contados.push(iso(x)); } while (!diaUtil(x, sr)) x.setDate(x.getDate() + 1); }
-  else for (let i = 0; i < n; i++) { x = proximoUtil(x, sr); contados.push(iso(x)); }
-  const f = new Date(x); let k = 2; while (k > 0) { f.setDate(f.getDate() - 1); if (diaUtil(f, sr)) k--; }
+  const pub = o.marco === "intim" ? new Date(base) : proximoUtil(base, sr, fed), contados = []; let x = new Date(pub);
+  if (o.corridos) { for (let i = 0; i < n; i++) { x.setDate(x.getDate() + 1); contados.push(iso(x)); } while (!diaUtil(x, sr, fed)) x.setDate(x.getDate() + 1); }
+  else for (let i = 0; i < n; i++) { x = proximoUtil(x, sr, fed); contados.push(iso(x)); }
+  const f = new Date(x); let k = 2; while (k > 0) { f.setDate(f.getDate() - 1); if (diaUtil(f, sr, fed)) k--; }
   return { marco: marcoIso, publicacao: iso(pub), fatal: iso(x), folga: iso(f) < iso(pub) ? iso(pub) : iso(f), contados: new Set(contados), total: n, o };
 }
-function ndMotivo(d, sr) {
+function ndMotivo(d, sr, fed) {
   const wd = d.getDay(); if (wd === 0 || wd === 6) return "fim de semana";
   if (!sr && noRecesso(d)) return "recesso forense (20/12 a 20/01)";
   if (feriados(d.getFullYear()).has(iso(d))) return "feriado nacional / suspensão comum";
+  if (fed && feriados(d.getFullYear(), true).has(iso(d))) return "feriado da Justiça Federal (Lei 5.010/66)";
   return "";
 }
 function ndCalendario(r) {
   const box = el("div", "ndcal"); if (!r) return box;
-  const sr = !!r.o.semRecesso, ini = new Date(r.marco + "T12:00:00"), fim = new Date(r.fatal + "T12:00:00");
+  const sr = !!r.o.semRecesso, fed = !!r.o.fed, ini = new Date(r.marco + "T12:00:00"), fim = new Date(r.fatal + "T12:00:00");
   let m = new Date(ini.getFullYear(), ini.getMonth(), 1, 12); const ult = new Date(fim.getFullYear(), fim.getMonth(), 1, 12);
   const meses = []; while (m <= ult && meses.length < 24) { meses.push(new Date(m)); m = new Date(m.getFullYear(), m.getMonth() + 1, 1, 12); }
   const mostrar = meses.length > 4 ? meses.slice(0, 1).concat(meses.slice(-3)) : meses;
@@ -8886,7 +8983,7 @@ function ndCalendario(r) {
     for (let i = 0; i < mm.getDay(); i++) g.appendChild(el("span"));
     const d = new Date(mm);
     while (d.getMonth() === mm.getMonth()) {
-      const s = iso(d), c = el("span", "ndd", String(d.getDate())), mot = ndMotivo(d, sr), tit = [];
+      const s = iso(d), c = el("span", "ndd", String(d.getDate())), mot = ndMotivo(d, sr, fed), tit = [];
       if (mot) { c.classList.add("nao"); tit.push(mot); }
       if (r.contados.has(s)) { c.classList.add("cont"); tit.push("dia contado"); }
       if (s === r.marco) { c.classList.add("marco"); tit.push(r.o.marco === "intim" ? "intimação/ciência" : "disponibilização no Diário"); }
@@ -8909,21 +9006,21 @@ function ndResumoPrazo(r) {
 // lê os campos (prefixo pz = diálogo de prazo; pb = colar publicação), desenha o resultado e o calendário
 function ndRecalc(px) {
   const g = id => $(px + id); if (!g("Disp")) return null;
-  const o = { marco: g("Marco").value, corridos: g("Tipo").value === "corridos", dobro: g("Dobro").checked, semRecesso: g("SemRec").checked };
+  const o = { marco: g("Marco").value, corridos: g("Tipo").value === "corridos", dobro: g("Dobro").checked, semRecesso: g("SemRec").checked, fed: !!(g("Fed") && g("Fed").checked) };
   if (g("DispRot")) g("DispRot").textContent = o.marco === "intim" ? "Data da intimação/ciência" : "Data da disponibilização";
   const r = ndContar(g("Disp").value, g("Dias").value, o), res = g("Res"), cal = g("Cal"); res.textContent = ""; cal.textContent = "";
   if (!r) { res.appendChild(el("div", "hint", "Informe a data e o número de dias para ver o calendário.")); return null; }
   res.appendChild(ndResumoPrazo(r)); cal.appendChild(ndCalendario(r));
-  res.appendChild(el("div", "hint", "Considera fins de semana, feriados nacionais, Carnaval, Corpus Christi e o recesso de 20/12 a 20/01. Feriados locais, suspensões do tribunal e regras especiais (ex.: JEC, prazos em horas) não entram: confira sempre no processo."));
+  res.appendChild(el("div", "hint", "Considera fins de semana, feriados nacionais, Carnaval, Corpus Christi e o recesso de 20/12 a 20/01" + (o.fed ? ", mais os feriados da Justiça Federal (quarta e quinta-feira santas, 11/08, 01/11 e 08/12)" : "") + ". Feriados locais, suspensões do tribunal e regras especiais (ex.: JEC, prazos em horas) não entram: confira sempre no processo."));
   return r;
 }
 function ndPzAbrir(v) {
-  $("pzMarco").value = (v && v.marco) || "disp"; $("pzDobro").checked = !!(v && v.dobro); $("pzSemRec").checked = false;
+  $("pzMarco").value = (v && v.marco) || "disp"; $("pzDobro").checked = !!(v && v.dobro); $("pzSemRec").checked = false; $("pzFed").checked = procFederal(procDlg);
   $("pzRes").textContent = ""; $("pzCal").textContent = "";
   if (v && v.disp && v.dias) { const r = ndRecalc("pz"); if (r && !$("pzData").value) { $("pzData").value = r.fatal; pzInterno(); } }
 }
 function ndCalcLigar(px, aoMudar) {
-  for (const id of ["Marco", "Disp", "Dias", "Tipo", "Dobro", "SemRec"]) { const e = $(px + id); if (e) e.addEventListener(id === "Dias" ? "input" : "change", () => { const r = ndRecalc(px); if (aoMudar) aoMudar(r); }); }
+  for (const id of ["Marco", "Disp", "Dias", "Tipo", "Dobro", "SemRec", "Fed"]) { const e = $(px + id); if (e) e.addEventListener(id === "Dias" ? "input" : "change", () => { const r = ndRecalc(px); if (aoMudar) aoMudar(r); }); }
 }
 ndCalcLigar("pz", r => { if (r) { $("pzData").value = r.fatal; pzInterno(); $("pzEst").textContent = ""; } });
 function ndCalcCampos(px, v) { // mesmos campos do diálogo de prazo, montados por script (colar publicação)
@@ -8934,7 +9031,7 @@ function ndCalcCampos(px, v) { // mesmos campos do diálogo de prazo, montados p
   const dias = inp("Dias", "number", v.dias || ""); dias.min = 1; dias.max = 365;
   g.append(campo("A contagem parte de", sel("Marco", [["disp", "Saiu no Diário (disponibilização no DJEN)"], ["intim", "Intimação/ciência no sistema (eproc, PJe)"]], v.marco)), lDisp, campo("Dias", dias), campo("Contar em", sel("Tipo", [["uteis", "Dias úteis (CPC/CLT)"], ["corridos", "Dias corridos"]], v.corridos ? "corridos" : "uteis")));
   const ch = (id, t, val) => { const l = el("label", "chk"), c = el("input"); c.type = "checkbox"; c.id = px + id; c.checked = !!val; l.append(c, document.createTextNode(t)); return l; };
-  const ac = el("div", "acts"); ac.append(ch("Dobro", "Prazo em dobro", v.dobro), ch("SemRec", "Não para no recesso (réu preso, urgência e outras exceções)", false));
+  const ac = el("div", "acts"); ac.append(ch("Dobro", "Prazo em dobro", v.dobro), ch("SemRec", "Não para no recesso (réu preso, urgência e outras exceções)", false), ch("Fed", "Justiça Federal (feriados da Lei 5.010/66)", v.fed));
   const res = el("div"); res.id = px + "Res"; const cal = el("div"); cal.id = px + "Cal";
   w.append(g, ac, res, cal); return w;
 }
@@ -9200,13 +9297,13 @@ function ndPubAbrir(pre) {
     const procs = () => { sP.textContent = ""; optsSel(sP, [["", "Processo: escolha ou cole a publicação com o número"]].concat(PROCS.filter(x => x.status !== "arquivado").map(x => [x.id, x.numero + (x.cliente ? " — " + x.cliente : "")]))); if (S.p) sP.value = S.p.id; };
     const ler = () => {
       const t = tx.value, nums = [...new Set((t.match(RE_CNJ) || []).map(chaveDe).filter(dvCnjOk))], achado = nums.map(procPorChave).find(Boolean);
-      if (achado && !pre.procId) S.p = achado; procs(); info.textContent = "";
+      if (achado && !pre.procId) S.p = achado; procs(); info.textContent = ""; { const cf = $("pbFed"); if (cf && !cf.dataset.mexido && cf.checked !== procFederal(S.p)) { cf.checked = procFederal(S.p); ndRecalc("pb"); } }
       if (S.p) info.textContent = "Processo: " + S.p.numero + (S.p.cliente ? " — " + S.p.cliente : "") + " · responsável " + (S.p.resp || "—");
       else if (nums.length) { info.append(document.createTextNode("O processo " + mascara(nums[0]) + " não está cadastrado. ")); const b = btn("Cadastrar agora (busca no DJEN)", async () => { b.disabled = true; b.textContent = "Cadastrando…"; try { const ids = await cadastrarNumeros(mascara(nums[0]), { resp: respPadrao() }, () => {}); S.p = PROCS.find(x => x.id === ids[0]) || procPorChave(nums[0]); ler(); } catch (e) { b.textContent = "Não consegui: " + (e.message || e); } }); info.appendChild(b); }
       const d = ndAcharData(t); if (d && $("pbDisp") && !$("pbDisp").dataset.mexido) { $("pbDisp").value = d; ndRecalc("pb"); }
       const pz = prazoNoTexto(t), mm = /(\d{1,3})\s*dias?/.exec(pz); if (mm && $("pbDias") && !$("pbDias").dataset.mexido) { $("pbDias").value = mm[1]; ndRecalc("pb"); }
     };
-    sP.onchange = () => { S.p = PROCS.find(x => x.id === sP.value) || null; ler(); };
+    sP.onchange = () => { S.p = PROCS.find(x => x.id === sP.value) || null; const cf = $("pbFed"); if (cf) delete cf.dataset.mexido; ler(); };
     tx.addEventListener("input", ler);
     const lt = campo(soCalc ? "Publicação (opcional)" : "Publicação", tx); lt.classList.add("wide");
     c.append(lt, campo("Processo", sP), info);
@@ -9221,7 +9318,7 @@ function ndPubAbrir(pre) {
     const fim = el("div", "acts ndsec"), st = el("div", "msg"); st.hidden = true;
     fim.append(btn("Conferi, pode salvar", () => ndPubSalvar(S, st, pre), ""), el("span", "hint", "Grava o prazo no processo" + (soCalc ? "" : " e, se marcados, as tarefas e o registro do aviso ao cliente") + "."));
     c.append(fim, st);
-    ndCalcLigar("pb"); for (const id of ["pbDisp", "pbDias"]) $(id).addEventListener("input", () => { $(id).dataset.mexido = 1; });
+    ndCalcLigar("pb"); for (const id of ["pbDisp", "pbDias"]) $(id).addEventListener("input", () => { $(id).dataset.mexido = 1; }); $("pbFed").addEventListener("change", () => { $("pbFed").dataset.mexido = 1; });
     procs(); ler(); ndRecalc("pb"); if (!soCalc && !tx.value) setTimeout(() => tx.focus(), 50);
   });
 }

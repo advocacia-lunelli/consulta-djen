@@ -1,0 +1,65 @@
+rules_version = '2';
+// Regras do Firestore do Radar DJEN · Advocacia Lunelli.
+// Versão proposta em 17/12/2026 (revisão Lunelli Office 2027). Muda só duas coisas em relação à publicada em 11/11/2026:
+//  1) daOrg() passa a exigir status 'ativo': usuário bloqueado perde o acesso ao CRM (antes continuava lendo e gravando).
+//  2) o pedido de cadastro só aceita o mesmo e-mail da conta que está pedindo.
+// As correções do app não criam coleções novas: a lixeira fica no navegador e a restauração grava nas coleções já existentes.
+// Administradores (aprovam acessos): Davi e Fábio. Para incluir outro, acrescente o e-mail na lista de admin() e em "admins" no 01-config.js.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['davilubertoli@gmail.com', 'advocacia.lunelli@outlook.com'];
+    }
+    function perfil() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function temPerfil() { return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function equipe()   { return admin() || (temPerfil() && perfil().status == 'ativo' && perfil().papel in ['advogado', 'secretaria']); }
+    function advogado() { return admin() || (temPerfil() && perfil().status == 'ativo' && perfil().papel == 'advogado'); }
+
+    // Cadastro de usuários: cada pessoa cria só o próprio pedido (sempre "pendente"); só o administrador aprova, muda perfil ou bloqueia.
+    match /users/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'pedido', 'oab', 'status', 'criado']);
+      allow update, delete: if admin();
+    }
+
+    // Pastas de processos e tarefas: toda a equipe lê e grava; só advogado/administrador exclui pastas.
+    match /procs/{id} {
+      allow read, create, update: if equipe();
+      allow delete: if advogado();
+    }
+    match /tarefas/{id} {
+      allow read, create, update, delete: if equipe();
+    }
+
+    // Clientes monitorados: a equipe lê; só advogados gravam. Valores de causa: só advogados.
+    match /config/nomes {
+      allow read: if equipe();
+      allow write: if advogado();
+    }
+    match /config/valores {
+      allow read, write: if advogado();
+    }
+
+    // CRM (módulo "CRM"): dados separados por escritório em orgs/{org}/…  O escritório de cada usuário vem de users/{uid}.org
+    // (se não houver, vale 'lunelli', o escritório desta instalação). Para vender a outros escritórios, grave "org" no perfil ao aprovar.
+    function daOrg(org) { return admin() || (temPerfil() && perfil().status == 'ativo' && perfil().get('org', 'lunelli') == org); }
+    function advDaOrg(org) { return admin() || (daOrg(org) && perfil().papel == 'advogado'); }
+    function equipeDaOrg(org) { return daOrg(org) && (admin() || perfil().papel in ['advogado', 'secretaria']); }
+    // Contatos e atividades: toda a equipe do escritório.
+    match /orgs/{org}/crm_contatos/{id}   { allow read, create, update: if equipeDaOrg(org); allow delete: if advDaOrg(org); }
+    match /orgs/{org}/crm_atividades/{id} { allow read, create, update, delete: if equipeDaOrg(org); }
+    // Casos (oportunidades e honorários): só advogados.
+    match /orgs/{org}/crm_negocios/{id}   { allow read, write: if advDaOrg(org); }
+    // Ajustes do funil (etapas, listas, modelo de proposta): a equipe lê; só advogados alteram.
+    match /orgs/{org}/crm_config/{id}     { allow read: if equipeDaOrg(org); allow write: if advDaOrg(org); }
+
+    match /{outros=**} { allow read, write: if false; }
+  }
+}
