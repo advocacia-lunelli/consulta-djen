@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NptwjoXBGd4yEXnKeXe4nb5QSPfBO4naLBSos7BNj5c=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tRyi2Rg0h+KgYK/Tsadk0DH8b+mhYPXYAR3Uf19XhG8=' https://www.gstatic.com/firebasejs/ https://accounts.google.com/gsi/ https://cdnjs.cloudflare.com/ajax/libs/exceljs/ https://cdn.jsdelivr.net/npm/exceljs@4.4.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://accounts.google.com/gsi/ https://comunicaapi.pje.jus.br https://api-publica.datajud.cnj.jus.br https://pangeabnp.pdpj.jus.br https://api.bcb.gov.br https://api.anthropic.com https://api.emailjs.com https://script.google.com https://script.googleusercontent.com; frame-src https://accounts.google.com/gsi/ https://lunelli-radar-djen.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#202b47">
@@ -8502,6 +8502,7 @@ function cfgAlertas(box) {
   box.textContent = ""; const p = el("div", "panel"); p.appendChild(el("h2", "", "Alertas e avisos"));
   p.appendChild(el("div", "hint", "Define o que aparece no sino e na faixa de alerta no topo, e os avisos do aparelho. As mesmas opções ficam no sino, em “Configurar alertas”."));
   const cf = el("div", "intpasso"); p.appendChild(cf); box.appendChild(p); alConfigMontar(cf, () => { cfgAlertas(box); alAtualizar(); });
+  if (ND_PRONTO) box.appendChild(pushPainel());
 }
 
 // ---------- marca d'água dos documentos impressos (preferência deste navegador)
@@ -9253,6 +9254,7 @@ const ND_MODOS = { atendimento: "Contar um atendimento", problema: "Resolver um 
 function ndBarraAtualizar() {
   const b = $("ndBarra"); if (!b) return; const on = appIniciado && iaDisponivel() && !document.body.classList.contains("sem-sessao");
   b.hidden = !on; document.body.classList.toggle("nd-barra", on); ndHonBadge();
+  if (appIniciado && NV.sessao) pushRenovar();
 }
 function ndBarraFoco(modo) {
   ND.modo = modo || ""; const m = $("ndModo"); m.hidden = !ND.modo; m.textContent = ND.modo ? ND_MODOS[ND.modo] + " ✕" : "";
@@ -9290,7 +9292,117 @@ $("ndEnviar").onclick = ndBarraEnviar; $("ndMic").onclick = ndMic; $("ndModo").o
 $("ndTxt").addEventListener("input", ndBarraAltura);
 $("ndTxt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ndBarraEnviar(); } if (e.key === "Escape") ndBarraFoco(""); });
 if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) $("ndMic").title = "Ditado por voz indisponível neste navegador (use o Chrome)";
-ND_PRONTO = true; if (appIniciado) atualizarTudo();
+/* ===== 55-push: alertas no celular mesmo com o app fechado =====
+   O aparelho se inscreve no Firebase Cloud Messaging (gratuito) e grava o seu código em push_tokens/{código}, com o dono (uid, papel, advogado)
+   e as preferências. Quem envia é o "robô de alertas" (Google Apps Script na conta do escritório, também gratuito), que a cada 15 minutos lê
+   prazos, tarefas e audiências e manda a cada pessoa só os itens dela (responsável ela ou "Equipe"). O mesmo robô pode manter uma agenda do
+   Google por pessoa, com lembretes nativos. O service worker (sw.js) mostra o aviso quando ele chega. */
+const PUSH_VAPID = "BF5-UpihFXB4bOatbopqs2k7snJaEpeQWWbuNc0cRC2TI_WY5Zp9zO6BL66vuojeosKi99z1x7U1whN2MV1M_6Y"; // chave pública do Firebase (Configurações do projeto › Cloud Messaging › Certificados push da Web). Não é segredo.
+const PUSH_SRI = "sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6"; // firebase-messaging-compat.js 10.12.2
+const PUSH_PAD = { manha: 7, vespera: true, audAntes: 120, sigilo: false };
+const PUSH = { renovado: false };
+const pushVapid = () => (NUVEM_CFG && NUVEM_CFG.vapid) || PUSH_VAPID;
+const pushToken = () => LS.get("push_token", "");
+const pushSuportado = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const pushIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const pushInstalado = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || !!navigator.standalone;
+const pushAparelho = () => { const u = navigator.userAgent; return (pushIos() ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Outro") + " · " + (/Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "navegador"); };
+const pushUrl = () => location.origin + location.pathname.replace(/index\.html$/, "");
+async function pushMessaging() {
+  if (!window.firebase) throw new Error("Entre com seu login para ativar os alertas no celular.");
+  if (!firebase.messaging) await carregarScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js", NUVEM_SRI_OFF ? "" : PUSH_SRI);
+  return firebase.messaging();
+}
+async function pushObterToken() {
+  const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+  const m = await pushMessaging(), tok = await m.getToken({ vapidKey: pushVapid(), serviceWorkerRegistration: reg });
+  if (!tok) throw new Error("O navegador não entregou o código de notificações. Tente de novo."); return tok;
+}
+async function pushGravar(tok, prefs) {
+  const ant = pushToken();
+  await NV.db.collection("push_tokens").doc(tok).set({ uid: NV.user.uid, nome: (NV.perfil && NV.perfil.nome) || "", papel: NV.papel, advId: NV.advId || "", aparelho: pushAparelho(), url: pushUrl(), ativo: true, prefs: Object.assign({}, PUSH_PAD, prefs || {}), visto: Date.now() }, { merge: true });
+  if (ant && ant !== tok) { try { await NV.db.collection("push_tokens").doc(ant).delete(); } catch (e) {} }
+  LS.setLocal("push_token", tok);
+}
+function pushErro(e) {
+  const c = e && (e.code || ""), m = (e && e.message) || String(e);
+  if (/permission-denied/.test(c)) return "A nuvem recusou gravar o aparelho: falta a regra de push_tokens no Firestore (veja o passo a passo do administrador abaixo).";
+  if (/messaging\/(permission-blocked|permission-default)/.test(c)) return "As notificações estão bloqueadas para este site. Libere nos ajustes do navegador/celular e tente de novo.";
+  if (/messaging\/(unsupported-browser|failed-service-worker-registration)/.test(c)) return "Este navegador não aceita notificações do app." + (pushIos() ? " No iPhone, instale o app na Tela de Início (Safari) e abra por lá." : "");
+  if (/messaging\/token-subscribe-failed|messaging\/invalid-vapid-key/.test(c) || /applicationServerKey/i.test(m)) return "A chave de notificações (VAPID) parece inválida. Confira a chave pública copiada do Firebase.";
+  return m;
+}
+async function pushAtivar(prefs) {
+  if (!NV.ativo || !NV.sessao) throw new Error("Os alertas no celular precisam do login (modo nuvem).");
+  if (!pushVapid()) throw new Error("Falta a chave pública de notificações (VAPID) do Firebase. O administrador gera em Firebase › Configurações do projeto › Cloud Messaging › Certificados push da Web e envia para ser colocada no app.");
+  if (!pushSuportado()) throw new Error(pushIos() ? "No iPhone/iPad, os alertas só funcionam com o app instalado na Tela de Início (Safari › Compartilhar › Adicionar à Tela de Início), iOS 16.4 ou mais novo. Abra o app pelo ícone e ative de novo." : "Este navegador não aceita notificações. Use o Chrome (Android ou computador) ou o app instalado no iPhone.");
+  if (pushIos() && !pushInstalado()) throw new Error("No iPhone/iPad, abra o Lunelli Office pelo ícone da Tela de Início (Safari › Compartilhar › Adicionar à Tela de Início) e ative por lá.");
+  const p = await Notification.requestPermission(); if (p !== "granted") throw new Error("Permissão negada. Libere as notificações do Lunelli Office nos ajustes do navegador/celular.");
+  const tok = await pushObterToken(); await pushGravar(tok, prefs);
+  alSalvar({ notif: true }); try { await alNotificar("Alertas no celular ativados", "Você vai receber o resumo do dia, a véspera dos prazos e o aviso antes das audiências — só os seus.", "push-ok"); } catch (e) {}
+  return tok;
+}
+async function pushDesativar(tok) {
+  tok = tok || pushToken(); if (!tok) return;
+  try { await NV.db.collection("push_tokens").doc(tok).delete(); } catch (e) {}
+  if (tok === pushToken()) { try { const m = await pushMessaging(); await m.deleteToken(); } catch (e) {} LS.del("push_token"); }
+}
+async function pushMeus() { const s = await NV.db.collection("push_tokens").where("uid", "==", NV.user.uid).get(); const out = []; s.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; }
+// ao entrar: mantém o código do aparelho em dia (os códigos do FCM mudam de tempos em tempos)
+async function pushRenovar() {
+  if (PUSH.renovado || !NV.ativo || !NV.sessao || !pushToken() || !pushSuportado() || Notification.permission !== "granted" || !pushVapid()) return; PUSH.renovado = true;
+  try { const d = await NV.db.collection("push_tokens").doc(pushToken()).get(), pr = d.exists ? d.data().prefs : null, tok = await pushObterToken(); await pushGravar(tok, pr); } catch (e) { /* silencioso: o painel mostra o estado */ }
+}
+function pushPainel() {
+  const p = el("div", "panel"), hd = el("div", "hd"), tag = el("span", "tag"); hd.append(el("h2", "", "Alertas no celular (mesmo com o app fechado)"), tag); p.appendChild(hd);
+  p.appendChild(el("div", "hint", "Cada pessoa recebe só os itens dela (responsável ela ou “Equipe”; a secretaria recebe os da Secretaria e da Equipe): resumo do dia de manhã, véspera de prazos e audiências às 17h e aviso antes de cada audiência. Ative em cada aparelho (celular, computador)."));
+  const msg = el("div", "msg"); msg.hidden = true; const st = (t, e) => { msg.hidden = !t; msg.textContent = t || ""; msg.className = "msg" + (e ? " err" : ""); };
+  if (!NV.ativo) { tag.textContent = "só com login"; tag.className = "tag warn"; p.appendChild(el("div", "hint", "Disponível no modo nuvem (com login). Neste modo local, use os avisos do sino acima.")); return p; }
+  const g = el("div", "grid"), sM = el("select"), sV = el("select"), sA = el("select"), [lS, cS] = intCheck("Esconder nomes de clientes e números de processo na tela bloqueada", false);
+  optsSel(sM, [["6", "Às 6h"], ["7", "Às 7h"], ["8", "Às 8h"], ["9", "Às 9h"], ["-1", "Não enviar"]]); optsSel(sV, [["1", "Às 17h"], ["0", "Não enviar"]]); optsSel(sA, [["60", "1 hora antes"], ["120", "2 horas antes"], ["1440", "1 dia antes"], ["0", "Não enviar"]]);
+  g.append(campo("Resumo do dia", sM), campo("Véspera (prazos e audiências de amanhã)", sV), campo("Antes de cada audiência", sA)); p.append(g, lS);
+  const prefs = () => ({ manha: +sM.value, vespera: sV.value === "1", audAntes: +sA.value, sigilo: cS.checked });
+  const aplicar = pr => { pr = Object.assign({}, PUSH_PAD, pr || {}); sM.value = String(pr.manha); sV.value = pr.vespera ? "1" : "0"; sA.value = String(pr.audAntes); cS.checked = !!pr.sigilo; };
+  aplicar(null);
+  const ac = el("div", "acts"), lista = el("div");
+  const desenharLista = async () => {
+    lista.textContent = ""; if (!NV.sessao) return; let l = [];
+    try { l = await pushMeus(); } catch (e) { st(pushErro(e), true); return; }
+    const este = l.find(x => x.id === pushToken()); if (este) aplicar(este.prefs);
+    tag.textContent = este ? "ativo neste aparelho" : l.length ? "ativo em " + l.length + " aparelho(s)" : "desativado"; tag.className = "tag" + (este ? " ok" : l.length ? " dist" : " warn");
+    bA.textContent = este ? "Salvar preferências" : "Ativar neste aparelho"; bD.hidden = !este;
+    if (!l.length) return; lista.appendChild(el("h3", "", "Seus aparelhos com alerta"));
+    for (const x of l) { const li = el("div", "ndlinha"), tx = el("div", "ndtx"); tx.append(el("b", "", (x.aparelho || "Aparelho") + (x.id === pushToken() ? " (este)" : "")), el("span", "", "último acesso " + (x.visto ? new Date(x.visto).toLocaleDateString("pt-BR") : "—"))); const a = el("div", "acts"); a.appendChild(btn("Remover", async () => { await pushDesativar(x.id); desenharLista(); })); li.append(tx, a); lista.appendChild(li); }
+  };
+  const bA = btn("Ativar neste aparelho", async () => { st("Ativando…"); bA.disabled = true; try { await pushAtivar(prefs()); st("Pronto: este aparelho vai receber os seus alertas. O primeiro chega no próximo horário escolhido."); } catch (e) { st(pushErro(e), true); } bA.disabled = false; desenharLista(); }, "");
+  const bD = btn("Desativar neste aparelho", async () => { await pushDesativar(); st("Alertas desativados neste aparelho."); desenharLista(); }, "danger"); bD.hidden = true;
+  ac.append(bA, bD); p.append(ac, msg, lista);
+  if (pushIos() && !pushInstalado()) p.appendChild(el("div", "hint", "iPhone/iPad: instale o app (Safari › Compartilhar › Adicionar à Tela de Início, iOS 16.4+) e ative abrindo pelo ícone."));
+  if (!pushVapid()) { tag.textContent = "falta configurar"; tag.className = "tag warn"; }
+  p.appendChild(el("div", "hint", "Para avisar pela Agenda do Google (lembretes nativos do celular), o robô também pode manter uma agenda “Lunelli Office — [nome]” para cada advogado: veja o passo a passo abaixo. A sincronização manual continua em Configurações › Integrações › Agenda."));
+  if (NV.papel === "admin") p.appendChild(pushGuia());
+  desenharLista(); return p;
+}
+const PUSH_REGRA = "match /push_tokens/{t} {\n  allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;\n  allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid;\n}";
+function pushGuia() {
+  const det = el("details"); det.appendChild(el("summary", "", "Configuração do robô de alertas (administrador, uma vez só)"));
+  const ol = el("ol", "intpasso");
+  for (const t of [
+    "Firebase › Configurações do projeto › Cloud Messaging › “Certificados push da Web” › Gerar par de chaves. Copie a chave pública e envie para ser colocada no app (ela não é segredo).",
+    "Firebase › Firestore › Regras: dentro de “match /databases/{database}/documents { … }”, acrescente a regra abaixo e publique. Ela deixa cada pessoa gravar e apagar só os próprios aparelhos.",
+    "Firebase › Configurações do projeto › Contas de serviço › “Gerar nova chave privada”. Baixa um arquivo .json: ele dá acesso total ao banco, então guarde só no robô e apague o arquivo do computador depois.",
+    "Abra script.google.com com a conta do escritório › Novo projeto › nome “Robô de alertas Lunelli”. Cole o código do arquivo robo-alertas.gs no lugar do código de exemplo. Em Configurações do projeto, marque “Mostrar o arquivo de manifesto appsscript.json” e cole o conteúdo do appsscript.json entregue junto.",
+    "Ainda em Configurações do projeto › Propriedades do script › Adicionar: nome CONTA_SERVICO e, no valor, todo o conteúdo do .json da conta de serviço.",
+    "No editor, escolha a função “instalar” e clique em Executar. Autorize (conta do escritório; em “app não verificado”, Avançado › continuar). Ela cria o agendamento a cada 15 minutos e testa a conexão (veja o registro de execução).",
+    "Cada pessoa ativa os alertas no próprio celular nesta tela. Para testar, rode a função “enviarTeste” no editor do robô: todos os aparelhos ativos recebem um aviso.",
+    "Agenda do Google (opcional): no código do robô, preencha AGENDAS com o responsável de cada agenda (ex.: Davi, Fábio) e rode “sincronizarAgendas”. Ela cria a agenda “Lunelli Office — Nome” na conta do escritório. Compartilhe essa agenda (Google Agenda › Configurações da agenda › Compartilhar com pessoas específicas) com o e-mail de cada advogado; cada um define, no próprio celular, as notificações padrão dessa agenda."
+  ]) ol.appendChild(el("li", "", t));
+  const pre = el("textarea"); pre.readOnly = true; pre.rows = 4; pre.value = PUSH_REGRA;
+  const ac = el("div", "acts"); ac.appendChild(btn("Copiar a regra do Firestore", () => crmCopiar(PUSH_REGRA)));
+  det.append(ol, pre, ac, el("div", "hint", "Tudo gratuito: Firebase no plano Spark (sem cartão), Cloud Messaging e Apps Script não cobram. O robô só lê prazos, tarefas e audiências e só envia aos aparelhos cadastrados."));
+  return det;
+}
+ND_PRONTO = true; if (appIniciado) atualizarTudo(); // fim dos módulos 54 e 55
 </script>
 </body>
 </html>
